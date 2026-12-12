@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+title: "Dolj24 — Portal de știri locale pentru Craiova și județul Dolj"
+message: "Dacă folosești sau referențiezi platforma Dolj24, poți folosi aceste metadate."
+type: software
+authors:
+  - family-names: "Enache"
+    given-names: "Silviu"
+repository-code: "https://github.com/blgtsc1/dolj24"
+url: "https://dolj24.com"
+abstract: "Portal open-source de știri locale și utilitare civice pentru Craiova și județul Dolj (România), construit cu Next.js 16, React 19, TypeScript, Firebase Firestore și Google Gemini AI, optimizat pentru SEO, Google News, RSS și indexare AI (llms.txt)."
+keywords:
+  - dolj24
+  - craiova
+  - dolj
+  - romania
+  - local-news
+  - nextjs
+  - firebase
+  - firestore
+  - gemini-ai
+  - llms-txt
+  - seo
+license: MIT
+version: "1.0.0"
+date-released: "2026-12-12"

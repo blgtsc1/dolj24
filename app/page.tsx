@@ -67,7 +67,8 @@ export default async function HomePage() {
       const cleaned = [settings.socialFacebook, settings.socialInstagram, settings.socialYoutube]
         .map((u) => String(u || '').trim())
         .filter((u) => u && !/^https?:\/\/(www\.)?(facebook|instagram|youtube)\.com\/?$/i.test(u));
-      return cleaned.length > 0 ? cleaned : ['https://www.facebook.com/profile.php?id=61594519910351'];
+      const base = cleaned.length > 0 ? cleaned : ['https://www.facebook.com/profile.php?id=61594519910351'];
+      return [...new Set([...base, 'https://github.com/blgtsc1/dolj24'])];
     })(),
   };
 
