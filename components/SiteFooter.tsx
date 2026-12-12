@@ -90,7 +90,7 @@ export function SiteFooter({ settings, categories, footerNav }: SiteFooterProps)
       </div>
 
       {/* LOWER BAND: 4-Column Crisp Broadsheet Footer */}
-      <div className="max-w-[1240px] mx-auto px-4 sm:px-6 py-10">
+      <div className="max-w-[1240px] mx-auto px-4 sm:px-6 pt-10 pb-20 sm:pb-16">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 lg:divide-x divide-[var(--border-muted)] pb-8">
           {/* Column 1: About Us + Square Accent Social Buttons */}
           <div className="space-y-3">

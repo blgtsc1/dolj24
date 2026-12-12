@@ -132,9 +132,9 @@ export function HomeNewsFeed({
           Nu există articole în această categorie momentan.
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-7 md:divide-x divide-[var(--border-hairline)]">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-7 md:gap-0 md:divide-x divide-[var(--border-hairline)]">
           {/* Left 7 cols: Horizontal broadsheet rows with left thumbnails */}
-          <div className="md:col-span-7 divide-y divide-[var(--border-hairline)]">
+          <div className="md:col-span-7 md:pr-7 divide-y divide-[var(--border-hairline)]">
             {leftListArticles.map((art, idx) => (
               <article
                 key={art.slug}

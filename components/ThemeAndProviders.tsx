@@ -189,7 +189,7 @@ function CookieConsentAndGA4({ ga4MeasurementId }: { ga4MeasurementId: string })
   return (
     <aside
       aria-label="Consimțământ cookie-uri"
-      className="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-5 sm:max-w-md z-40 border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-4 shadow-2xl"
+      className="fixed bottom-4 left-4 right-4 sm:right-auto sm:left-5 sm:max-w-md z-50 uo-hard-box p-4"
     >
       <p className="text-sm font-semibold text-[var(--text-primary)] mb-1">
         Confidențialitate și cookie-uri
