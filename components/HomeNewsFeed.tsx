@@ -86,8 +86,8 @@ export function HomeNewsFeed({
 
   const pageNumbers = getPageNumbers(safePage, totalPages);
 
-  // Split proportionally (~70% compact horizontal rows left, ~30% taller vertical cards right) so both columns + sidebar end on the same baseline
-  const leftSplitCount = Math.max(1, Math.ceil(paginatedArticles.length * 0.7));
+  // Split 60/40 (6 compact horizontal rows left, 4 vertical photo cards right) so all 3 columns end within ~50px of each other
+  const leftSplitCount = Math.max(1, Math.round(paginatedArticles.length * 0.6));
   const leftListArticles = paginatedArticles.slice(0, leftSplitCount);
   const rightCardArticles = paginatedArticles.slice(leftSplitCount);
 
