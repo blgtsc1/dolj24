@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { SiteShell } from '@/components/SiteShell';
 import { HomeNewsFeed } from '@/components/HomeNewsFeed';
 import { CraiovaMatchCenter } from '@/components/CraiovaMatchCenter';
-import { SidebarWidgets } from '@/components/SidebarWidgets';
+import { HomeUtilitiesBar, SidebarWidgets } from '@/components/SidebarWidgets';
 import { MorningBriefingCard } from '@/components/MorningBriefingCard';
 import { getMorningBriefing } from '@/src/lib/doljUtilities';
 import {
@@ -63,14 +63,12 @@ export default async function HomePage() {
   const secondaryFour = articles.slice(3, 7);
   const spotlightFeature = articles[7] || articles[0] || null;
   const topFiveList = (mostRead.length >= 5 ? mostRead : [...mostRead, ...articles]).slice(0, 5);
-  const wireSeven = articles.slice(8, 15).length > 0 ? articles.slice(8, 15) : articles.slice(0, 6);
-  const dontMissGrid = articles.slice(15, 19).length >= 2 ? articles.slice(15, 19) : articles.slice(1, 5);
+  const wireSeven = articles.slice(8, 14).length > 0 ? articles.slice(8, 14) : articles.slice(0, 6);
+  const dontMissGrid = articles.slice(16, 20).length >= 2 ? articles.slice(16, 20) : articles.slice(1, 5);
   const dontMissText =
-    fierbinte.length >= 3
-      ? fierbinte.slice(0, 3)
-      : articles.slice(19, 22).length > 0
-      ? articles.slice(19, 22)
-      : articles.slice(0, 3);
+    articles.slice(20, 25).length >= 4
+      ? articles.slice(20, 25)
+      : [...fierbinte, ...articles.slice(3, 8)].slice(0, 5);
 
   const baseUrl = getCanonicalBaseUrl(settings.siteUrl);
   const orgJsonLd = {
@@ -284,7 +282,10 @@ export default async function HomePage() {
             </div>
           </div>
 
-          <MorningBriefingCard briefing={morningBriefing} />
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
+            <MorningBriefingCard briefing={morningBriefing} />
+            <CraiovaMatchCenter compact />
+          </div>
         </section>
 
         {/* ================================================================
@@ -330,8 +331,8 @@ export default async function HomePage() {
               </ol>
             </div>
 
-            {/* CENTER (6 cols): Oversized Spotlight Feature + Universitatea Craiova Match Center */}
-            <div className="lg:col-span-6 lg:px-6 space-y-7">
+            {/* CENTER (6 cols): Oversized Spotlight Feature */}
+            <div className="lg:col-span-6 lg:px-6">
               {spotlightFeature && (
                 <article className="group">
                   <Link
@@ -376,8 +377,6 @@ export default async function HomePage() {
                   </p>
                 </article>
               )}
-
-              <CraiovaMatchCenter compact />
             </div>
 
             {/* RIGHT (3 cols): Crisp Text-Only Stacked Wire */}
@@ -454,12 +453,12 @@ export default async function HomePage() {
                 ))}
               </div>
 
-              {/* Right 5 cols: 3 bold text-only editorial picks */}
-              <div className="lg:col-span-5 lg:border-l lg:border-[var(--border-hairline)] lg:pl-7 flex flex-col justify-between divide-y divide-[var(--border-hairline)]">
+              {/* Right 5 cols: 5 crisp text-only editorial picks (tightly stacked, zero voids) */}
+              <div className="lg:col-span-5 lg:border-l lg:border-[var(--border-hairline)] lg:pl-7 flex flex-col divide-y divide-[var(--border-hairline)]">
                 {dontMissText.map((art, idx) => (
                   <article
                     key={`${art.slug}-dm-${idx}`}
-                    className={`group space-y-2 ${idx === 0 ? 'pb-5' : 'py-5'}`}
+                    className={`group space-y-1.5 ${idx === 0 ? 'pb-4' : 'py-4'}`}
                   >
                     <div className="flex items-center gap-2 text-xs text-[var(--text-muted)]">
                       <span className="font-display text-sm font-extrabold text-[var(--accent)] tabular-nums">
@@ -470,10 +469,10 @@ export default async function HomePage() {
                       </Link>
                       <time dateTime={art.publishedAt}>{shortRoDate(art.publishedAt)}</time>
                     </div>
-                    <h3 className="font-display text-2xl font-extrabold leading-tight text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors">
+                    <h3 className="font-display text-xl font-extrabold leading-tight text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors">
                       <Link href={`/articol/${art.slug}`}>{art.title}</Link>
                     </h3>
-                    <p className="font-slab text-sm text-[var(--text-secondary)] leading-relaxed line-clamp-2">
+                    <p className="font-slab text-[13px] text-[var(--text-secondary)] leading-relaxed line-clamp-2">
                       {art.excerpt}
                     </p>
                   </article>
@@ -498,9 +497,21 @@ export default async function HomePage() {
               <HomeNewsFeed articles={articles} categories={categories} />
             </div>
             <div className="lg:col-span-4 lg:border-l lg:border-[var(--border-hairline)] lg:pl-7">
-              <SidebarWidgets mostRead={mostRead} />
+              <SidebarWidgets mostRead={mostRead} compactHome />
             </div>
           </div>
+        </section>
+
+        {/* ================================================================
+            7. "UTILE ZILNIC ÎN DOLJ" FULL-WIDTH 4-COLUMN BROADSHEET BAR
+           ================================================================ */}
+        <section aria-labelledby="utile-dolj-heading" className="space-y-6">
+          <div className="uo-striped-band">
+            <h2 id="utile-dolj-heading" className="uo-striped-plaque text-[var(--text-primary)]">
+              Utile zilnic în Dolj
+            </h2>
+          </div>
+          <HomeUtilitiesBar />
         </section>
       </div>
     </SiteShell>

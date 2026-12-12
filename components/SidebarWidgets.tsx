@@ -59,9 +59,11 @@ function WeatherIcon({
 export function SidebarWidgets({
   mostRead,
   showSport = true,
+  compactHome = false,
 }: {
   mostRead: ArticleRecord[];
   showSport?: boolean;
+  compactHome?: boolean;
 }) {
   const [weather, setWeather] = useState<WeatherPayload | null>(null);
   const [bnr, setBnr] = useState<BnrPayload | null>(null);
@@ -75,29 +77,31 @@ export function SidebarWidgets({
     let active = true;
     // Load widgets strictly after initial content render to keep LCP/Core Web Vitals fast
     const startTimer = window.setTimeout(() => {
-      fetch('/api/widgets/weather')
-        .then((r) => (r.ok ? r.json() : null))
-        .then((d: WeatherPayload | null) => {
-          if (active && d) setWeather(d);
-        })
-        .catch(() => {});
-
-      fetch('/api/widgets/bnr')
-        .then((r) => (r.ok ? r.json() : null))
-        .then((d: BnrPayload | null) => {
-          if (active && d) setBnr(d);
-        })
-        .catch(() => {});
-
-      const loadGold = () => {
-        fetch('/api/widgets/gold')
+      if (!compactHome) {
+        fetch('/api/widgets/weather')
           .then((r) => (r.ok ? r.json() : null))
-          .then((d: GoldPayload | null) => {
-            if (active && d) setGold(d);
+          .then((d: WeatherPayload | null) => {
+            if (active && d) setWeather(d);
           })
           .catch(() => {});
-      };
-      loadGold();
+
+        fetch('/api/widgets/bnr')
+          .then((r) => (r.ok ? r.json() : null))
+          .then((d: BnrPayload | null) => {
+            if (active && d) setBnr(d);
+          })
+          .catch(() => {});
+
+        const loadGold = () => {
+          fetch('/api/widgets/gold')
+            .then((r) => (r.ok ? r.json() : null))
+            .then((d: GoldPayload | null) => {
+              if (active && d) setGold(d);
+            })
+            .catch(() => {});
+        };
+        loadGold();
+      }
 
       if (showSport) {
         fetch('/api/widgets/sport')
@@ -108,16 +112,24 @@ export function SidebarWidgets({
           .catch(() => {});
       }
 
-      // Refresh gold price every 60 seconds
-      const goldInterval = window.setInterval(loadGold, 60_000);
-      return () => window.clearInterval(goldInterval);
+      if (!compactHome) {
+        const goldInterval = window.setInterval(() => {
+          fetch('/api/widgets/gold')
+            .then((r) => (r.ok ? r.json() : null))
+            .then((d: GoldPayload | null) => {
+              if (active && d) setGold(d);
+            })
+            .catch(() => {});
+        }, 60_000);
+        return () => window.clearInterval(goldInterval);
+      }
     }, 150);
 
     return () => {
       active = false;
       window.clearTimeout(startTimer);
     };
-  }, [showSport]);
+  }, [showSport, compactHome]);
 
   const selectedRate = bnr?.rates.find((r) => r.code === convCurrency);
   const numericAmount = parseFloat(convAmount.replace(',', '.')) || 0;
@@ -130,6 +142,7 @@ export function SidebarWidgets({
       <FollowUsWidget />
       <DailyPollWidget />
       {/* 1. Vremea în Dolj (Craiova) */}
+      {!compactHome && (
       <section className="border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5">
         <div className="flex items-center justify-between gap-2 pb-3 mb-4 border-b border-[var(--border-hairline)]">
           <h2 className="text-xs font-bold uppercase tracking-wider text-[var(--text-primary)]">
@@ -200,8 +213,10 @@ export function SidebarWidgets({
           </div>
         )}
       </section>
+      )}
 
       {/* 2. Curs Valutar BNR + Convertor */}
+      {!compactHome && (
       <section className="border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5">
         <div className="flex items-center justify-between gap-2 pb-3 mb-4 border-b border-[var(--border-hairline)]">
           <h2 className="text-xs font-bold uppercase tracking-wider text-[var(--text-primary)]">
@@ -301,8 +316,10 @@ export function SidebarWidgets({
           </div>
         )}
       </section>
+      )}
 
       {/* 3. Prețul Aurului (60s auto-refresh) */}
+      {!compactHome && (
       <section className="border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5">
         <div className="flex items-center justify-between gap-2 pb-3 mb-4 border-b border-[var(--border-hairline)]">
           <h2 className="text-xs font-bold uppercase tracking-wider text-[var(--text-primary)] inline-flex items-center gap-1.5">
@@ -360,8 +377,9 @@ export function SidebarWidgets({
           </div>
         )}
       </section>
+      )}
 
-      <FuelWidget />
+      {!compactHome && <FuelWidget />}
 
       {/* 4. Sport: Liga 1 & Tenis (Universitatea Craiova evidențiată) */}
       {showSport && (
@@ -449,6 +467,7 @@ export function SidebarWidgets({
       )}
 
       {/* 5. Cele mai citite (Top 5 all-time) */}
+      {!compactHome && (
       <section className="border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5">
         <div className="flex items-center justify-between gap-2 pb-3 mb-4 border-b border-[var(--border-hairline)]">
           <h2 className="text-xs font-bold uppercase tracking-wider text-[var(--text-primary)] inline-flex items-center gap-1.5">
@@ -476,6 +495,215 @@ export function SidebarWidgets({
           ))}
         </ol>
       </section>
+      )}
     </aside>
+  );
+}
+
+export function HomeUtilitiesBar() {
+  const [weather, setWeather] = useState<WeatherPayload | null>(null);
+  const [bnr, setBnr] = useState<BnrPayload | null>(null);
+  const [gold, setGold] = useState<GoldPayload | null>(null);
+  const [convAmount, setConvAmount] = useState('100');
+  const [convCurrency, setConvCurrency] = useState<'EUR' | 'USD' | 'GBP' | 'CHF' | 'HUF' | 'PLN'>('EUR');
+
+  useEffect(() => {
+    let active = true;
+    const timer = window.setTimeout(() => {
+      fetch('/api/widgets/weather')
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d: WeatherPayload | null) => {
+          if (active && d) setWeather(d);
+        })
+        .catch(() => {});
+      fetch('/api/widgets/bnr')
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d: BnrPayload | null) => {
+          if (active && d) setBnr(d);
+        })
+        .catch(() => {});
+      fetch('/api/widgets/gold')
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d: GoldPayload | null) => {
+          if (active && d) setGold(d);
+        })
+        .catch(() => {});
+    }, 150);
+
+    return () => {
+      active = false;
+      window.clearTimeout(timer);
+    };
+  }, []);
+
+  const selectedRate = bnr?.rates.find((r) => r.code === convCurrency);
+  const numericAmount = parseFloat(convAmount.replace(',', '.')) || 0;
+  const convertedRon = selectedRate
+    ? (numericAmount * selectedRate.rate) / selectedRate.multiplier
+    : 0;
+
+  return (
+    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5 items-stretch">
+      {/* 1. Vremea în Dolj */}
+      <section className="uo-hard-box p-4 flex flex-col justify-between">
+        <div>
+          <div className="flex items-center justify-between gap-2 pb-2.5 mb-3 border-b border-[var(--border-hairline)]">
+            <h3 className="font-display text-base font-extrabold uppercase tracking-wide text-[var(--text-primary)]">
+              Vremea Craiova
+            </h3>
+            <Link href="/vreme/craiova" className="text-xs font-bold text-[var(--accent)] hover:underline inline-flex items-center gap-0.5">
+              5 zile <ArrowRight className="w-3 h-3" />
+            </Link>
+          </div>
+          {!weather ? (
+            <div className="space-y-2 animate-pulse">
+              <div className="h-8 bg-[var(--bg-elevated)] w-2/3" />
+              <div className="h-4 bg-[var(--bg-elevated)] w-full" />
+            </div>
+          ) : (
+            <>
+              <div className="flex items-center justify-between mb-3">
+                <div>
+                  <span className="font-display text-3xl font-extrabold tabular-nums text-[var(--text-primary)]">
+                    {weather.current.tempC}°C
+                  </span>
+                  <p className="text-xs text-[var(--text-secondary)]">{weather.current.condition}</p>
+                </div>
+                <WeatherIcon icon={weather.current.icon} className="w-8 h-8 text-[var(--accent)]" />
+              </div>
+              <ul className="space-y-1.5 text-xs border-t border-[var(--border-muted)] pt-2.5">
+                {weather.forecast.slice(0, 4).map((day) => (
+                  <li key={day.date} className="flex items-center justify-between gap-2">
+                    <span className="font-semibold text-[var(--text-primary)] w-16 truncate">{day.dayName}</span>
+                    <span className="text-[var(--text-muted)] truncate flex-1">{day.condition}</span>
+                    <span className="tabular-nums font-bold text-[var(--text-primary)]">
+                      {day.tempMin}°/{day.tempMax}°
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+        </div>
+        <p className="mt-3 pt-2 border-t border-[var(--border-muted)] text-[11px] text-[var(--text-muted)]">
+          Vânt {weather?.current.windKmh ?? '—'} km/h · Umiditate {weather?.current.humidityPct ?? '—'}%
+        </p>
+      </section>
+
+      {/* 2. Curs Valutar BNR */}
+      <section className="uo-hard-box p-4 flex flex-col justify-between">
+        <div>
+          <div className="flex items-center justify-between gap-2 pb-2.5 mb-3 border-b border-[var(--border-hairline)]">
+            <h3 className="font-display text-base font-extrabold uppercase tracking-wide text-[var(--text-primary)]">
+              Curs BNR Azi
+            </h3>
+            <Link href="/curs-valutar" className="text-xs font-bold text-[var(--accent)] hover:underline inline-flex items-center gap-0.5">
+              Istoric <ArrowRight className="w-3 h-3" />
+            </Link>
+          </div>
+          {!bnr ? (
+            <div className="space-y-2 animate-pulse">
+              <div className="h-5 bg-[var(--bg-elevated)] w-full" />
+              <div className="h-5 bg-[var(--bg-elevated)] w-full" />
+            </div>
+          ) : (
+            <ul className="divide-y divide-[var(--border-muted)] text-xs">
+              {bnr.rates.slice(0, 4).map((item) => (
+                <li key={item.code} className="py-1.5 flex items-center justify-between gap-2 tabular-nums">
+                  <span className="font-bold text-[var(--text-primary)]">
+                    {item.multiplier > 1 ? `${item.multiplier} ` : ''}{item.code}
+                  </span>
+                  <span className="font-semibold text-[var(--text-primary)]">{item.rate.toFixed(4)} RON</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+        {bnr && (
+          <div className="mt-3 pt-2.5 border-t border-[var(--border-muted)] space-y-1.5">
+            <div className="grid grid-cols-5 gap-1.5">
+              <input
+                type="number"
+                min="0"
+                step="any"
+                value={convAmount}
+                onChange={(e) => setConvAmount(e.target.value)}
+                aria-label="Sumă valută"
+                className="col-span-3 px-2 py-1 text-xs tabular-nums bg-[var(--bg-canvas)] border border-[var(--border-hairline)] text-[var(--text-primary)]"
+              />
+              <select
+                value={convCurrency}
+                onChange={(e) => setConvCurrency(e.target.value as typeof convCurrency)}
+                aria-label="Monedă"
+                className="col-span-2 px-1.5 py-1 text-xs bg-[var(--bg-canvas)] border border-[var(--border-hairline)] text-[var(--text-primary)]"
+              >
+                {bnr.rates.map((r) => (
+                  <option key={r.code} value={r.code}>{r.code}</option>
+                ))}
+              </select>
+            </div>
+            <p className="text-xs font-extrabold tabular-nums text-[var(--accent)]">
+              = {convertedRon.toFixed(2)} RON
+            </p>
+          </div>
+        )}
+      </section>
+
+      {/* 3. Prețul Aurului */}
+      <section className="uo-hard-box p-4 flex flex-col justify-between">
+        <div>
+          <div className="flex items-center justify-between gap-2 pb-2.5 mb-3 border-b border-[var(--border-hairline)]">
+            <h3 className="font-display text-base font-extrabold uppercase tracking-wide text-[var(--text-primary)] inline-flex items-center gap-1.5">
+              <Coins className="w-4 h-4 text-[var(--accent)]" /> Prețul Aurului
+            </h3>
+            <Link href="/pret-aur" className="text-xs font-bold text-[var(--accent)] hover:underline inline-flex items-center gap-0.5">
+              Evoluție <ArrowRight className="w-3 h-3" />
+            </Link>
+          </div>
+          {!gold ? (
+            <div className="space-y-2 animate-pulse">
+              <div className="h-12 bg-[var(--bg-elevated)] w-full" />
+            </div>
+          ) : (
+            <div className="space-y-3">
+              <div className="grid grid-cols-3 gap-1.5 text-center">
+                <div className="border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-2">
+                  <p className="text-[10px] font-bold text-[var(--text-muted)]">24K / g</p>
+                  <p className="text-sm font-extrabold tabular-nums text-[var(--accent)] mt-0.5">
+                    {gold.gram24kRon.toFixed(2)}
+                  </p>
+                </div>
+                <div className="border border-[var(--border-muted)] bg-[var(--bg-canvas)] p-2">
+                  <p className="text-[10px] font-bold text-[var(--text-muted)]">22K / g</p>
+                  <p className="text-sm font-bold tabular-nums text-[var(--text-primary)] mt-0.5">
+                    {gold.gram22kRon.toFixed(2)}
+                  </p>
+                </div>
+                <div className="border border-[var(--border-muted)] bg-[var(--bg-canvas)] p-2">
+                  <p className="text-[10px] font-bold text-[var(--text-muted)]">18K / g</p>
+                  <p className="text-sm font-bold tabular-nums text-[var(--text-primary)] mt-0.5">
+                    {gold.gram18kRon.toFixed(2)}
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-center justify-between text-xs tabular-nums">
+                <span className="text-[var(--text-muted)]">Uncie (XAU/USD)</span>
+                <span className="font-bold text-[var(--text-primary)]">
+                  ${gold.ounceUsd.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                </span>
+              </div>
+            </div>
+          )}
+        </div>
+        <p className="mt-3 pt-2 border-t border-[var(--border-muted)] text-[11px] text-[var(--text-muted)]">
+          Preț orientativ spot · actualizat la {gold?.updatedAtHHMM ?? '—'}
+        </p>
+      </section>
+
+      {/* 4. Carburanți Craiova */}
+      <div className="flex flex-col [&>section]:flex-1 [&>section]:uo-hard-box">
+        <FuelWidget />
+      </div>
+    </div>
   );
 }

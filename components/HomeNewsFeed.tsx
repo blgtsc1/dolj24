@@ -14,7 +14,7 @@ interface CategoryItem {
   visible?: boolean;
 }
 
-const PAGE_SIZE = 8;
+const PAGE_SIZE = 10;
 
 function formatRoDateTime(iso: string): string {
   const d = new Date(iso);
