@@ -178,7 +178,7 @@ service cloud.firestore {
           ]) &&
           data.siteName is string && data.siteName.size() >= 1 && data.siteName.size() <= 80 &&
           (!('siteUrl' in data) || (data.siteUrl is string && data.siteUrl.size() <= 250)) &&
-          data.defaultTheme in ['intunecata', 'oceanica', 'naturala', 'aurie'] &&
+          data.defaultTheme in ['urban', 'intunecata', 'oceanica', 'naturala', 'aurie'] &&
           data.popupEnabled is bool &&
           (!('pushEnabled' in data) || data.pushEnabled is bool) &&
           (!('pushAutoOnPublish' in data) || data.pushAutoOnPublish is bool) &&

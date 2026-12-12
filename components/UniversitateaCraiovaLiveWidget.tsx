@@ -18,15 +18,15 @@ import type { CraiovaLivePayload, CraiovaMatchEvent } from '@/src/lib/externalDa
 type TabKey = 'match' | 'schedule' | 'standings';
 
 function resultBadgeClasses(res: 'V' | 'E' | 'Î'): string {
-  if (res === 'V') return 'bg-emerald-600/20 text-emerald-400 border-emerald-500/40';
-  if (res === 'Î') return 'bg-rose-600/20 text-rose-400 border-rose-500/40';
-  return 'bg-amber-500/20 text-amber-300 border-amber-500/40';
+  if (res === 'V') return 'bg-[var(--success)]/15 text-[var(--success)] border-[var(--success)]/40';
+  if (res === 'Î') return 'bg-[var(--danger)]/15 text-[var(--danger)] border-[var(--danger)]/40';
+  return 'bg-[var(--warning)]/15 text-[var(--warning)] border-[var(--warning)]/40';
 }
 
 function eventAccentClass(type: CraiovaMatchEvent['type']): string {
-  if (type === 'goal' || type === 'penalty') return 'bg-emerald-500/20 text-emerald-400 border-emerald-500/40';
-  if (type === 'red') return 'bg-rose-600/25 text-rose-400 border-rose-500/40';
-  if (type === 'yellow') return 'bg-amber-500/20 text-amber-300 border-amber-500/40';
+  if (type === 'goal' || type === 'penalty') return 'bg-[var(--success)]/15 text-[var(--success)] border-[var(--success)]/40';
+  if (type === 'red') return 'bg-[var(--danger)]/15 text-[var(--danger)] border-[var(--danger)]/40';
+  if (type === 'yellow') return 'bg-[var(--warning)]/15 text-[var(--warning)] border-[var(--warning)]/40';
   return 'bg-[var(--bg-elevated)] text-[var(--text-secondary)] border-[var(--border-hairline)]';
 }
 

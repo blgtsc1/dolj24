@@ -3,7 +3,7 @@
 import React, { useMemo, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { ChevronLeft, ChevronRight, Clock } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import type { ArticleRecord } from '@/src/data/mock';
 import { FreshnessBadge } from './FreshnessBadge';
 
@@ -14,7 +14,7 @@ interface CategoryItem {
   visible?: boolean;
 }
 
-const PAGE_SIZE = 6;
+const PAGE_SIZE = 8;
 
 function formatRoDateTime(iso: string): string {
   const d = new Date(iso);
@@ -24,8 +24,6 @@ function formatRoDateTime(iso: string): string {
     day: 'numeric',
     month: 'short',
     year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
   }).format(d);
 }
 
@@ -88,27 +86,22 @@ export function HomeNewsFeed({
 
   const pageNumbers = getPageNumbers(safePage, totalPages);
 
+  // Split into Urban Observer dual-column rhythm: left = horizontal list cards, right = vertical overlapped cards
+  const leftListArticles = paginatedArticles.filter((_, idx) => idx % 2 === 0);
+  const rightCardArticles = paginatedArticles.filter((_, idx) => idx % 2 === 1);
+
   return (
     <section ref={sectionRef} id="stiri-feed" className="scroll-mt-24 space-y-6">
-      {/* Header + Filtre Categorii */}
-      <div className="flex flex-col gap-3 pb-3 border-b border-[var(--border-hairline)]">
-        <div className="flex items-center justify-between gap-2">
-          <h2 className="font-editorial text-2xl font-bold text-[var(--text-primary)]">
-            Ultimele știri
-          </h2>
-          <span className="text-xs text-[var(--text-muted)]">
-            Pagina {safePage} din {totalPages} · {filteredArticles.length} articole
-          </span>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
+      {/* Category Filter Strip (Urban Observer sharp tabs) */}
+      <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b-2 border-[var(--border-hairline)]">
+        <div className="flex flex-wrap items-center gap-1.5">
           <button
             type="button"
             onClick={() => handleSelectCategory('all')}
-            className={`px-3 py-1.5 text-xs font-semibold border transition-colors cursor-pointer ${
+            className={`px-3 py-1 font-display text-sm font-extrabold uppercase tracking-wider border transition-colors cursor-pointer ${
               selectedCat === 'all'
                 ? 'bg-[var(--accent)] text-[var(--accent-contrast)] border-[var(--accent)]'
-                : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] border-[var(--border-hairline)] hover:border-[var(--accent)]'
+                : 'bg-[var(--bg-canvas)] text-[var(--text-primary)] border-[var(--border-hairline)] hover:border-[var(--accent)] hover:text-[var(--accent)]'
             }`}
           >
             Toate ({articles.length})
@@ -118,101 +111,129 @@ export function HomeNewsFeed({
               key={cat.slug}
               type="button"
               onClick={() => handleSelectCategory(cat.slug)}
-              className={`px-3 py-1.5 text-xs font-semibold border transition-colors cursor-pointer ${
+              className={`px-3 py-1 font-display text-sm font-extrabold uppercase tracking-wider border transition-colors cursor-pointer ${
                 selectedCat === cat.slug
                   ? 'bg-[var(--accent)] text-[var(--accent-contrast)] border-[var(--accent)]'
-                  : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] border-[var(--border-hairline)] hover:border-[var(--accent)]'
+                  : 'bg-[var(--bg-canvas)] text-[var(--text-primary)] border-[var(--border-muted)] hover:border-[var(--border-hairline)] hover:text-[var(--accent)]'
               }`}
             >
               {cat.name}
             </button>
           ))}
         </div>
+        <span className="text-xs font-semibold text-[var(--text-muted)] tabular-nums">
+          Pag. {safePage} / {totalPages}
+        </span>
       </div>
 
-      {/* Grid 2 coloane, 6 articole pe pagină */}
+      {/* Dual Urban Observer Columns: Horizontal List (Left) + Vertical Overlapped Cards (Right) */}
       {paginatedArticles.length === 0 ? (
-        <div className="p-8 text-center border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-sm text-[var(--text-muted)]">
+        <div className="p-8 text-center border border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-sm text-[var(--text-muted)]">
           Nu există articole în această categorie momentan.
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-          {paginatedArticles.map((art) => (
-            <article
-              key={art.slug}
-              className="border border-[var(--border-hairline)] bg-[var(--bg-surface)] overflow-hidden group flex flex-col"
-            >
-              <Link
-                href={`/articol/${art.slug}`}
-                className="block aspect-[16/10] w-full bg-[var(--bg-elevated)] overflow-hidden"
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-7 md:divide-x divide-[var(--border-hairline)]">
+          {/* Left 7 cols: Horizontal broadsheet rows with left thumbnails */}
+          <div className="md:col-span-7 divide-y divide-[var(--border-hairline)]">
+            {leftListArticles.map((art, idx) => (
+              <article
+                key={art.slug}
+                className={`group flex items-start gap-4 ${idx === 0 ? 'pb-5' : 'py-5'}`}
               >
-                <Image
-                  src={art.coverImageUrl || '/media/dolj-craiova-center.jpg'}
-                  alt={art.coverImageAlt || art.title}
-                  width={art.coverImageWidth || 1280}
-                  height={art.coverImageHeight || 720}
-                  sizes="(max-width: 640px) 100vw, 400px"
-                  loading="lazy"
-                  referrerPolicy="no-referrer"
-                  className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
-                />
-              </Link>
-              <div className="p-4 flex flex-col flex-1">
-                <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-[var(--text-muted)] mb-2">
-                  <Link
-                    href={`/categorie/${art.categorySlug}`}
-                    className="text-[var(--accent)] font-semibold hover:underline"
-                  >
+                <Link
+                  href={`/articol/${art.slug}`}
+                  className="w-28 sm:w-36 aspect-[4/3] shrink-0 overflow-hidden bg-[var(--bg-subtle)] border border-[var(--border-muted)]"
+                >
+                  <Image
+                    src={art.coverImageUrl || '/media/dolj-craiova-center.jpg'}
+                    alt={art.coverImageAlt || art.title}
+                    width={320}
+                    height={240}
+                    sizes="144px"
+                    loading="lazy"
+                    referrerPolicy="no-referrer"
+                    className="w-full h-full object-cover group-hover:scale-[1.04] transition-transform duration-300"
+                  />
+                </Link>
+                <div className="min-w-0 flex-1 space-y-1.5">
+                  <div className="flex flex-wrap items-center gap-2 text-[11px] text-[var(--text-muted)]">
+                    <Link href={`/categorie/${art.categorySlug}`} className="uo-cat-tag">
+                      {art.category}
+                    </Link>
+                    <time dateTime={art.publishedAt}>{formatRoDateTime(art.publishedAt)}</time>
+                    <FreshnessBadge publishedAt={art.publishedAt} />
+                  </div>
+                  <h3 className="font-display text-xl sm:text-[22px] font-extrabold leading-[1.15] text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors">
+                    <Link href={`/articol/${art.slug}`}>{art.title}</Link>
+                  </h3>
+                  <p className="font-slab text-xs sm:text-[13px] text-[var(--text-secondary)] line-clamp-2 leading-relaxed">
+                    {art.excerpt}
+                  </p>
+                </div>
+              </article>
+            ))}
+          </div>
+
+          {/* Right 5 cols: Vertical photo cards with overlapping boxed title */}
+          <div className="md:col-span-5 md:pl-7 divide-y divide-[var(--border-hairline)]">
+            {rightCardArticles.map((art, idx) => (
+              <article
+                key={art.slug}
+                className={`group ${idx === 0 ? 'pb-6' : 'py-6'}`}
+              >
+                <Link
+                  href={`/articol/${art.slug}`}
+                  className="block aspect-[16/10] w-full overflow-hidden bg-[var(--bg-subtle)]"
+                >
+                  <Image
+                    src={art.coverImageUrl || '/media/dolj-craiova-center.jpg'}
+                    alt={art.coverImageAlt || art.title}
+                    width={480}
+                    height={300}
+                    sizes="(max-width: 768px) 100vw, 320px"
+                    loading="lazy"
+                    referrerPolicy="no-referrer"
+                    className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
+                  />
+                </Link>
+                <div className="-mt-6 relative z-10 px-2.5 text-center">
+                  <h3 className="font-display text-lg sm:text-xl font-extrabold">
+                    <Link href={`/articol/${art.slug}`} className="uo-boxed-title">
+                      {art.title}
+                    </Link>
+                  </h3>
+                </div>
+                <div className="mt-3 flex items-center justify-center gap-2 text-xs text-[var(--text-muted)]">
+                  <Link href={`/categorie/${art.categorySlug}`} className="uo-cat-tag">
                     {art.category}
                   </Link>
-                  <span>·</span>
-                  <time
-                    dateTime={art.publishedAt}
-                    className="inline-flex items-center gap-1"
-                  >
-                    <Clock className="w-3 h-3" />
-                    {formatRoDateTime(art.publishedAt)} <FreshnessBadge publishedAt={art.publishedAt} />
-                  </time>
-                  <span>·</span>
-                  <span className="font-medium text-[var(--text-secondary)]">{art.authorName || 'Enache Silviu'}</span>
+                  <span>{art.authorName || 'Enache Silviu'}</span>
                 </div>
-
-                <h3 className="font-editorial text-lg font-bold text-[var(--text-primary)] leading-snug mb-2 group-hover:text-[var(--accent)] transition-colors">
-                  <Link href={`/articol/${art.slug}`}>{art.title}</Link>
-                </h3>
-
-                <p className="text-sm text-[var(--text-secondary)] leading-relaxed line-clamp-3 mt-auto">
-                  {art.excerpt}
-                </p>
-              </div>
-            </article>
-          ))}
+              </article>
+            ))}
+          </div>
         </div>
       )}
 
-      {/* Paginare 1, 2, 3, 4 ... */}
+      {/* Urban Observer Sharp Pagination */}
       {totalPages > 1 && (
         <nav
-          aria-label="Paginare știri"
-          className="pt-4 flex flex-wrap items-center justify-center gap-1.5"
+          aria-label="Paginare articole"
+          className="pt-5 border-t border-[var(--border-hairline)] flex flex-wrap items-center justify-center gap-1.5"
         >
           <button
             type="button"
-            onClick={() => handlePageChange(safePage - 1)}
             disabled={safePage <= 1}
-            className="inline-flex items-center gap-1 px-3 py-2 text-xs font-semibold border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:border-[var(--accent)] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
+            onClick={() => handlePageChange(safePage - 1)}
+            className="inline-flex items-center gap-1 px-3 py-1.5 font-display text-sm font-extrabold uppercase border border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--text-primary)] hover:bg-[var(--text-primary)] hover:text-[var(--bg-canvas)] disabled:opacity-35 disabled:pointer-events-none cursor-pointer transition-colors"
           >
-            <ChevronLeft className="w-3.5 h-3.5" />
-            <span>Înapoi</span>
+            <ChevronLeft className="w-4 h-4" /> Anterior
           </button>
 
           {pageNumbers.map((item, idx) =>
             item === 'ellipsis' ? (
-              <span
-                key={`el-${idx}`}
-                className="px-2 py-2 text-xs text-[var(--text-muted)]"
-              >
-                ...
+              <span key={`e-${idx}`} className="px-2 text-xs text-[var(--text-muted)]">
+                …
               </span>
             ) : (
               <button
@@ -220,10 +241,10 @@ export function HomeNewsFeed({
                 type="button"
                 onClick={() => handlePageChange(item)}
                 aria-current={item === safePage ? 'page' : undefined}
-                className={`min-w-[36px] px-3 py-2 text-xs font-bold border transition-colors cursor-pointer ${
+                className={`min-w-9 px-2.5 py-1.5 font-display text-sm font-extrabold border tabular-nums cursor-pointer transition-colors ${
                   item === safePage
                     ? 'bg-[var(--accent)] text-[var(--accent-contrast)] border-[var(--accent)]'
-                    : 'bg-[var(--bg-surface)] text-[var(--text-primary)] border-[var(--border-hairline)] hover:border-[var(--accent)]'
+                    : 'bg-[var(--bg-canvas)] text-[var(--text-primary)] border-[var(--border-hairline)] hover:bg-[var(--bg-subtle)]'
                 }`}
               >
                 {item}
@@ -233,12 +254,11 @@ export function HomeNewsFeed({
 
           <button
             type="button"
-            onClick={() => handlePageChange(safePage + 1)}
             disabled={safePage >= totalPages}
-            className="inline-flex items-center gap-1 px-3 py-2 text-xs font-semibold border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:border-[var(--accent)] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
+            onClick={() => handlePageChange(safePage + 1)}
+            className="inline-flex items-center gap-1 px-3 py-1.5 font-display text-sm font-extrabold uppercase border border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--text-primary)] hover:bg-[var(--text-primary)] hover:text-[var(--bg-canvas)] disabled:opacity-35 disabled:pointer-events-none cursor-pointer transition-colors"
           >
-            <span>Înainte</span>
-            <ChevronRight className="w-3.5 h-3.5" />
+            Următor <ChevronRight className="w-4 h-4" />
           </button>
         </nav>
       )}

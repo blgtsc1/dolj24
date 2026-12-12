@@ -21,13 +21,14 @@ import { auth, db, googleProvider } from '@/src/lib/firebase';
 import type { ThemeId } from '@/src/data/mock';
 
 export const THEME_OPTIONS: Array<{ id: ThemeId; label: string; swatch: string }> = [
+  { id: 'urban', label: 'Urban', swatch: '#E04040' },
   { id: 'intunecata', label: 'Întunecată', swatch: '#E58A44' },
   { id: 'oceanica', label: 'Oceanică', swatch: '#42BEF5' },
   { id: 'naturala', label: 'Naturală', swatch: '#52D68A' },
   { id: 'aurie', label: 'Aurie', swatch: '#EBB53B' },
 ];
 
-const THEME_STORAGE_KEY = 'dolj_stiri_theme';
+const THEME_STORAGE_KEY = 'dolj24_theme_v2';
 const CONSENT_STORAGE_KEY = 'dolj_stiri_cookie_consent';
 const BOOTSTRAP_ADMIN_EMAIL = (
   process.env.NEXT_PUBLIC_BOOTSTRAP_ADMIN_EMAIL || ''
@@ -41,7 +42,7 @@ interface ThemeContextValue {
 }
 
 const ThemeContext = createContext<ThemeContextValue>({
-  theme: 'intunecata',
+  theme: 'urban',
   setTheme: () => {},
 });
 
@@ -225,7 +226,7 @@ function CookieConsentAndGA4({ ga4MeasurementId }: { ga4MeasurementId: string })
 
 export function AppProviders({
   children,
-  defaultTheme = 'intunecata',
+  defaultTheme = 'urban',
   ga4MeasurementId = '',
 }: {
   children: ReactNode;

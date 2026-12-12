@@ -100,7 +100,7 @@ export default async function UtilDoljPage() {
                     <div className="flex items-start justify-between gap-2">
                       <h3 className="text-sm font-bold text-[var(--text-primary)]">{ph.name}</h3>
                       {ph.nonStop && (
-                        <span className="px-1.5 py-0.5 text-[10px] font-bold uppercase bg-emerald-600/20 text-emerald-400 border border-emerald-500/30 shrink-0">
+                        <span className="px-1.5 py-0.5 text-[10px] font-bold uppercase bg-[var(--success)]/15 text-[var(--success)] border border-[var(--success)]/40 shrink-0">
                           24/7
                         </span>
                       )}

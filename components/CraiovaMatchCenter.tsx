@@ -114,7 +114,7 @@ export function CraiovaMatchCenter({ compact = false }: { compact?: boolean }) {
                 <div className="border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-4 flex flex-col justify-between gap-3">
                   <div>
                     <div className="flex items-center justify-between gap-2 text-[11px] text-[var(--text-muted)] mb-2">
-                      <span className="font-bold uppercase text-sky-400">Următorul meci</span>
+                      <span className="font-bold uppercase text-[#123D99] dark:text-sky-400">Următorul meci</span>
                       <span className="truncate">{data.nextMatch.competition}</span>
                     </div>
                     <p className="text-sm sm:text-base font-bold text-[var(--text-primary)] leading-snug">
@@ -124,11 +124,11 @@ export function CraiovaMatchCenter({ compact = false }: { compact?: boolean }) {
                     </p>
                     <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[var(--text-muted)]">
                       <span className="inline-flex items-center gap-1">
-                        <Calendar className="w-3.5 h-3.5 text-sky-400" /> {data.nextMatch.dateLabel}
+                        <Calendar className="w-3.5 h-3.5 text-[var(--accent)]" /> {data.nextMatch.dateLabel}
                       </span>
                       {data.nextMatch.venue && (
                         <span className="inline-flex items-center gap-1 truncate">
-                          <MapPin className="w-3.5 h-3.5 text-sky-400 shrink-0" /> {data.nextMatch.venue}
+                          <MapPin className="w-3.5 h-3.5 text-[var(--accent)] shrink-0" /> {data.nextMatch.venue}
                         </span>
                       )}
                     </div>
@@ -137,7 +137,7 @@ export function CraiovaMatchCenter({ compact = false }: { compact?: boolean }) {
                   {countdown && !countdown.expired && (
                     <div className="pt-2.5 border-t border-[var(--border-hairline)] flex items-center justify-between gap-2">
                       <span className="text-[11px] font-semibold text-[var(--text-muted)] inline-flex items-center gap-1">
-                        <Timer className="w-3.5 h-3.5 text-sky-400" /> Începe în
+                        <Timer className="w-3.5 h-3.5 text-[var(--accent)]" /> Începe în
                       </span>
                       <div className="flex items-center gap-1.5 text-xs font-bold tabular-nums">
                         <span className="px-1.5 py-0.5 bg-[#0B2A6F] text-white">{countdown.days}z</span>
@@ -161,14 +161,14 @@ export function CraiovaMatchCenter({ compact = false }: { compact?: boolean }) {
                 {data.lastMatch && (
                   <div>
                     <div className="flex items-center justify-between gap-2 text-[11px] text-[var(--text-muted)] mb-2">
-                      <span className="font-bold uppercase text-emerald-400">Ultimul rezultat</span>
+                      <span className="font-bold uppercase text-[var(--success)]">Ultimul rezultat</span>
                       <span className="truncate">{data.lastMatch.competition}</span>
                     </div>
                     <div className="flex items-center justify-between gap-3">
                       <p className="text-sm sm:text-base font-bold text-[var(--text-primary)] leading-snug">
                         {data.lastMatch.homeTeam} – {data.lastMatch.awayTeam}
                       </p>
-                      <span className="px-2.5 py-1 text-sm font-extrabold tabular-nums bg-emerald-600/20 text-emerald-400 border border-emerald-500/40 shrink-0">
+                      <span className="px-2.5 py-1 text-sm font-extrabold tabular-nums bg-[var(--success)]/15 text-[var(--success)] border border-[var(--success)]/40 shrink-0">
                         {data.lastMatch.score}
                       </span>
                     </div>
@@ -218,7 +218,7 @@ export function CraiovaMatchCenter({ compact = false }: { compact?: boolean }) {
                     key={row.team}
                     className={
                       row.isCraiova
-                        ? 'bg-[#0B2A6F]/25 text-sky-300 font-bold'
+                        ? 'bg-[#0B2A6F] text-white font-bold'
                         : 'text-[var(--text-secondary)]'
                     }
                   >
@@ -239,7 +239,7 @@ export function CraiovaMatchCenter({ compact = false }: { compact?: boolean }) {
 
         <div className="flex items-center justify-between gap-2 text-[11px] text-[var(--text-muted)] pt-1 border-t border-[var(--border-hairline)]">
           <span className="inline-flex items-center gap-1">
-            <Trophy className="w-3.5 h-3.5 text-sky-400" /> Actualizat la {data.updatedAtHHMM}
+            <Trophy className="w-3.5 h-3.5 text-[var(--accent)]" /> Actualizat la {data.updatedAtHHMM}
           </span>
           <Link href="/categorie/sport" className="font-semibold text-[var(--accent)] hover:underline">
             Toate știrile despre Știința →

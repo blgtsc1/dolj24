@@ -13,28 +13,26 @@ export function MorningBriefingCard({
   return (
     <section
       aria-label="Rezumatul dimineții în Dolj"
-      className="border border-[var(--border-hairline)] border-l-4 border-l-[var(--accent)] bg-[var(--bg-surface)] p-4 sm:p-5"
+      className="uo-hard-box border-l-4 border-l-[var(--accent)] p-4 sm:p-5"
     >
       <div className="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-[var(--border-hairline)]">
         <div className="flex items-center gap-2">
           <Coffee className="w-4 h-4 text-[var(--accent)] shrink-0" />
-          <h2 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-[var(--text-primary)]">
+          <h2 className="font-display text-lg font-extrabold uppercase tracking-wide text-[var(--text-primary)]">
             Rezumatul dimineții · 60 secunde
           </h2>
         </div>
-        <span className="text-[11px] font-medium text-[var(--text-muted)]">
+        <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
           {briefing.dateLabel}
         </span>
       </div>
 
-      <ul className="space-y-2.5 text-sm">
+      <ul className="space-y-2.5 text-sm font-slab">
         {briefing.items.slice(0, 5).map((item, idx) => (
           <li key={idx} className="flex items-start gap-2.5 leading-snug">
-            <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-[var(--accent)] shrink-0" />
+            <span className="mt-1.5 w-1.5 h-1.5 bg-[var(--accent)] shrink-0" />
             <div className="min-w-0">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--accent)] mr-1.5">
-                {item.category}:
-              </span>
+              <span className="uo-cat-tag mr-2">{item.category}</span>
               {item.slug ? (
                 <Link
                   href={`/articol/${item.slug}`}

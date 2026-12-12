@@ -72,7 +72,7 @@ export async function SiteShell({ children }: { children: ReactNode }) {
         tickerMessages={liveTickerMessages}
         searchableArticles={searchableArticles}
       />
-      <main className="flex-1 w-full max-w-[1280px] mx-auto px-4 sm:px-6 py-8">
+      <main className="flex-1 w-full max-w-[1240px] mx-auto px-4 sm:px-6 py-7 sm:py-8">
         <PageTransition>{children}</PageTransition>
       </main>
       <PublicVisitsBar />

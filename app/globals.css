@@ -1,17 +1,39 @@
 @import "tailwindcss";
 
 /* ==========================================================================
-   Dolj24 — 4 Curated Dark Editorial Themes (WCAG AA+ Contrast)
-   No light/white theme; root CSS variables switched via [data-theme]
+   Dolj24 — Urban Observer Broadsheet Theme (Default) + 4 Dark Editorial Themes
+   Root CSS variables switched via [data-theme]
    ========================================================================== */
 
 :root,
+[data-theme="urban"] {
+  --bg-canvas: #ffffff;
+  --bg-surface: #ffffff;
+  --bg-elevated: #f6f6f6;
+  --bg-subtle: #ededed;
+  --border-hairline: #000000;
+  --border-muted: #dadada;
+  --text-primary: #000000;
+  --text-secondary: #333333;
+  --text-muted: #666666;
+  --accent: #e04040;
+  --accent-hover: #f35858;
+  --accent-contrast: #ffffff;
+  --danger: #d92d2d;
+  --success: #15803d;
+  --warning: #b45309;
+  --numeral-ghost: #e4e4e4;
+  --stripe-line: rgba(0, 0, 0, 0.24);
+  color-scheme: light;
+}
+
 [data-theme="intunecata"] {
   --bg-canvas: #0d1015;
   --bg-surface: #141920;
   --bg-elevated: #1b222c;
   --bg-subtle: #11161c;
   --border-hairline: #27313f;
+  --border-muted: #1f2834;
   --text-primary: #f4f1ea;
   --text-secondary: #c5ccd6;
   --text-muted: #939eab;
@@ -21,6 +43,9 @@
   --danger: #f06a6a;
   --success: #4fd18b;
   --warning: #f2c14e;
+  --numeral-ghost: #26303d;
+  --stripe-line: rgba(255, 255, 255, 0.14);
+  color-scheme: dark;
 }
 
 [data-theme="oceanica"] {
@@ -29,6 +54,7 @@
   --bg-elevated: #142a3e;
   --bg-subtle: #0a1824;
   --border-hairline: #1f3d56;
+  --border-muted: #163046;
   --text-primary: #eff5fa;
   --text-secondary: #bfd3e4;
   --text-muted: #8ca8bf;
@@ -38,6 +64,9 @@
   --danger: #f57575;
   --success: #4dd89f;
   --warning: #f5c857;
+  --numeral-ghost: #183249;
+  --stripe-line: rgba(255, 255, 255, 0.14);
+  color-scheme: dark;
 }
 
 [data-theme="naturala"] {
@@ -46,6 +75,7 @@
   --bg-elevated: #172d25;
   --bg-subtle: #0d1a15;
   --border-hairline: #244035;
+  --border-muted: #1b3229;
   --text-primary: #f0f5f1;
   --text-secondary: #c2d4ca;
   --text-muted: #8ea99b;
@@ -55,6 +85,9 @@
   --danger: #f07272;
   --success: #52d68a;
   --warning: #ecc45b;
+  --numeral-ghost: #1d352c;
+  --stripe-line: rgba(255, 255, 255, 0.14);
+  color-scheme: dark;
 }
 
 [data-theme="aurie"] {
@@ -63,6 +96,7 @@
   --bg-elevated: #251e17;
   --bg-subtle: #15110d;
   --border-hairline: #392e22;
+  --border-muted: #2b2219;
   --text-primary: #f8f2e7;
   --text-secondary: #d5c7b2;
   --text-muted: #a6957c;
@@ -72,12 +106,14 @@
   --danger: #f2746b;
   --success: #5cd48f;
   --warning: #ebb53b;
+  --numeral-ghost: #30261b;
+  --stripe-line: rgba(255, 255, 255, 0.14);
+  color-scheme: dark;
 }
 
 html {
   background-color: var(--bg-canvas);
   color: var(--text-primary);
-  color-scheme: dark;
   scroll-behavior: smooth;
 }
 
@@ -89,12 +125,99 @@ body {
   overflow-x: hidden;
 }
 
+/* Urban Observer Typography Helpers */
+.font-masthead {
+  font-family: var(--font-masthead), var(--font-display), Impact, sans-serif;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+}
+
+.font-display,
 .font-editorial {
+  font-family: var(--font-display), var(--font-serif), Georgia, sans-serif;
+  letter-spacing: -0.01em;
+}
+
+.font-slab {
   font-family: var(--font-serif), Georgia, 'Times New Roman', serif;
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+/* Signature Urban Observer Overlapped Multi-Line Boxed Headline */
+.uo-boxed-title {
+  display: inline;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  border: 1px solid var(--border-hairline);
+  box-shadow: 0 3px 0 var(--border-hairline);
+  padding: 2px 10px;
+  line-height: 1.48;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  transition: color 150ms ease;
+}
+
+.group:hover .uo-boxed-title {
+  color: var(--accent);
+}
+
+/* Signature Urban Observer Bracketed Category Tag: | CATEGORIE | */
+.uo-cat-tag {
+  display: inline-block;
+  color: var(--accent);
+  font-family: var(--font-display), var(--font-sans), sans-serif;
+  font-weight: 800;
+  font-size: 0.78rem;
+  line-height: 1.1;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 1px 6px;
+  border-left: 2px solid var(--accent);
+  border-right: 2px solid var(--accent);
+}
+
+/* Signature Urban Observer Boxed Plaque & Hard Shadow Frame */
+.uo-hard-box {
+  border: 1px solid var(--border-hairline);
+  background-color: var(--bg-surface);
+  box-shadow: 0 3px 0 var(--border-hairline);
+}
+
+/* Signature Urban Observer Full-Width Striped Section Divider */
+.uo-striped-band {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.65rem 1rem;
+  background-color: var(--bg-subtle);
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 4px,
+    var(--stripe-line) 4px,
+    var(--stripe-line) 5px
+  );
+  border-top: 1px solid var(--border-hairline);
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.uo-striped-plaque {
+  display: inline-block;
+  background-color: var(--bg-canvas);
+  border: 1px solid var(--border-hairline);
+  box-shadow: 0 3px 0 var(--border-hairline);
+  padding: 0.25rem 1.25rem;
+  font-family: var(--font-display), sans-serif;
+  font-style: italic;
+  font-weight: 800;
+  font-size: 1.45rem;
+  line-height: 1.15;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
 }
 
 /* Transform-only breaking news ticker for optimal Core Web Vitals */
@@ -125,11 +248,12 @@ body {
   }
 }
 
-/* Article & Static Page Editorial Prose */
+/* Article & Static Page Editorial Prose (Roboto Slab print feel) */
 .article-prose {
+  font-family: var(--font-serif), Georgia, serif;
   color: var(--text-secondary);
   font-size: 1.0625rem;
-  line-height: 1.8;
+  line-height: 1.82;
 }
 
 .article-prose p {
@@ -137,20 +261,21 @@ body {
 }
 
 .article-prose h2 {
-  font-family: var(--font-serif), Georgia, serif;
+  font-family: var(--font-display), var(--font-serif), sans-serif;
   color: var(--text-primary);
-  font-size: 1.5rem;
-  font-weight: 700;
-  line-height: 1.3;
+  font-size: 1.75rem;
+  font-weight: 800;
+  line-height: 1.18;
   margin-top: 2rem;
   margin-bottom: 0.85rem;
+  letter-spacing: -0.01em;
 }
 
 .article-prose h3 {
-  font-family: var(--font-serif), Georgia, serif;
+  font-family: var(--font-display), var(--font-serif), sans-serif;
   color: var(--text-primary);
-  font-size: 1.25rem;
-  font-weight: 600;
+  font-size: 1.4rem;
+  font-weight: 700;
   margin-top: 1.5rem;
   margin-bottom: 0.65rem;
 }
@@ -180,11 +305,13 @@ body {
 }
 
 .article-prose blockquote {
-  border-top: 1px solid var(--border-hairline);
-  border-bottom: 1px solid var(--border-hairline);
-  padding: 1rem 0;
+  border-top: 2px solid var(--border-hairline);
+  border-bottom: 2px solid var(--border-hairline);
+  border-left: 4px solid var(--accent);
+  padding: 1rem 1.25rem;
   margin: 1.5rem 0;
   font-family: var(--font-serif), Georgia, serif;
-  font-size: 1.15rem;
+  font-size: 1.12rem;
+  background-color: var(--bg-subtle);
   color: var(--text-primary);
 }

@@ -1,22 +1,41 @@
 import type { Metadata } from 'next';
 import Script from 'next/script';
-import { Plus_Jakarta_Sans, Source_Serif_4 } from 'next/font/google';
+import {
+  Big_Shoulders,
+  Big_Shoulders_Inline,
+  Roboto_Slab,
+  Work_Sans,
+} from 'next/font/google';
 import './globals.css';
 import { AppProviders } from '@/components/ThemeAndProviders';
 import { KissFmPlayer } from '@/components/KissFmPlayer';
 import { getSiteSettings } from '@/src/lib/content';
 import { getCanonicalBaseUrl } from '@/src/lib/slugify';
 
-const sourceSerif = Source_Serif_4({
+const mastheadFont = Big_Shoulders_Inline({
   subsets: ['latin', 'latin-ext'],
-  weight: ['600', '700'],
+  weight: ['700', '900'],
+  display: 'swap',
+  variable: '--font-masthead',
+});
+
+const displayFont = Big_Shoulders({
+  subsets: ['latin', 'latin-ext'],
+  weight: ['700', '800'],
+  display: 'swap',
+  variable: '--font-display',
+});
+
+const robotoSlab = Roboto_Slab({
+  subsets: ['latin', 'latin-ext'],
+  weight: ['400', '500', '700'],
   display: 'swap',
   variable: '--font-serif',
 });
 
-const plusJakarta = Plus_Jakarta_Sans({
+const workSans = Work_Sans({
   subsets: ['latin', 'latin-ext'],
-  weight: ['400', '600'],
+  weight: ['400', '500', '600', '700'],
   display: 'swap',
   variable: '--font-sans',
 });
@@ -80,14 +99,15 @@ export default async function RootLayout({
   const settings = await getSiteSettings();
   const ga4Id = settings.ga4MeasurementId || '';
 
-  const themeInitScript = `(function(){try{var t=localStorage.getItem('dolj_stiri_theme');if(t==='intunecata'||t==='oceanica'||t==='naturala'||t==='aurie'){document.documentElement.dataset.theme=t;}}catch(e){}})();`;
+  const initialTheme = 'urban' as const;
+  const themeInitScript = `(function(){try{var t=localStorage.getItem('dolj24_theme_v2');if(t==='urban'||t==='intunecata'||t==='oceanica'||t==='naturala'||t==='aurie'){document.documentElement.dataset.theme=t;}}catch(e){}})();`;
 
   return (
     <html
       lang="ro"
-      data-theme={settings.defaultTheme || 'intunecata'}
+      data-theme={initialTheme}
       data-scroll-behavior="smooth"
-      className={`${sourceSerif.variable} ${plusJakarta.variable}`}
+      className={`${mastheadFont.variable} ${displayFont.variable} ${robotoSlab.variable} ${workSans.variable}`}
       suppressHydrationWarning
     >
       <body className="min-h-screen antialiased">
@@ -95,7 +115,7 @@ export default async function RootLayout({
           {themeInitScript}
         </Script>
         <AppProviders
-          defaultTheme={settings.defaultTheme || 'intunecata'}
+          defaultTheme={initialTheme}
           ga4MeasurementId={ga4Id}
         >
           {children}

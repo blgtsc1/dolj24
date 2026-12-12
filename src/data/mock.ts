@@ -3,7 +3,7 @@
  * Folosit ca bază editorială și sincronizabil direct în Firestore din panoul Admin.
  */
 
-export type ThemeId = 'intunecata' | 'oceanica' | 'naturala' | 'aurie';
+export type ThemeId = 'urban' | 'intunecata' | 'oceanica' | 'naturala' | 'aurie';
 
 export interface ArticleRecord {
   id: string;
@@ -133,7 +133,7 @@ export const DEMO_SETTINGS: SiteSettingsRecord = {
   siteName: 'Dolj24',
   siteUrl: 'https://dolj24.com',
   tagline: 'Jurnalism independent pentru Craiova și județul Dolj',
-  defaultTheme: 'intunecata',
+  defaultTheme: 'urban',
   footerText:
     'Dolj24 este publicația locală independentă dedicată cetățenilor din Craiova, Calafat, Băilești, Filiași, Segarcea, Bechet și comunelor județului Dolj.',
   popupTitle: 'Știrile dimineții din Dolj, direct pe email',

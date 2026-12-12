@@ -2,7 +2,6 @@ import React from 'react';
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
-import { Flame } from 'lucide-react';
 import { SiteShell } from '@/components/SiteShell';
 import { HomeNewsFeed } from '@/components/HomeNewsFeed';
 import { CraiovaMatchCenter } from '@/components/CraiovaMatchCenter';
@@ -18,7 +17,6 @@ import {
 } from '@/src/lib/content';
 import {
   buildCanonicalUrl,
-  estimateReadingMinutes,
   formatRomanianDate,
   getCanonicalBaseUrl,
 } from '@/src/lib/slugify';
@@ -38,6 +36,17 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
+function shortRoDate(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '';
+  return new Intl.DateTimeFormat('ro-RO', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'Europe/Bucharest',
+  }).format(d);
+}
+
 export default async function HomePage() {
   const [articles, categories, settings] = await Promise.all([
     getPublishedArticles(),
@@ -46,10 +55,22 @@ export default async function HomePage() {
   ]);
 
   const morningBriefing = getMorningBriefing(articles);
-  const heroArticle = articles[0] || null;
-  const fierbinte = getFierbinteArticles(articles);
   const mostRead = getMostReadArticles(articles);
-  const feedArticles = heroArticle ? articles.slice(1) : articles;
+  const fierbinte = getFierbinteArticles(articles);
+
+  // Urban Observer PRO broadsheet distribution (with graceful fallbacks if fewer articles exist)
+  const heroThree = articles.slice(0, 3);
+  const secondaryFour = articles.slice(3, 7);
+  const spotlightFeature = articles[7] || articles[0] || null;
+  const topFiveList = (mostRead.length >= 5 ? mostRead : [...mostRead, ...articles]).slice(0, 5);
+  const wireSeven = articles.slice(8, 15).length > 0 ? articles.slice(8, 15) : articles.slice(0, 6);
+  const dontMissGrid = articles.slice(15, 19).length >= 2 ? articles.slice(15, 19) : articles.slice(1, 5);
+  const dontMissText =
+    fierbinte.length >= 3
+      ? fierbinte.slice(0, 3)
+      : articles.slice(19, 22).length > 0
+      ? articles.slice(19, 22)
+      : articles.slice(0, 3);
 
   const baseUrl = getCanonicalBaseUrl(settings.siteUrl);
   const orgJsonLd = {
@@ -67,7 +88,8 @@ export default async function HomePage() {
       const cleaned = [settings.socialFacebook, settings.socialInstagram, settings.socialYoutube]
         .map((u) => String(u || '').trim())
         .filter((u) => u && !/^https?:\/\/(www\.)?(facebook|instagram|youtube)\.com\/?$/i.test(u));
-      const base = cleaned.length > 0 ? cleaned : ['https://www.facebook.com/profile.php?id=61594519910351'];
+      const base =
+        cleaned.length > 0 ? cleaned : ['https://www.facebook.com/profile.php?id=61594519910351'];
       return [
         ...new Set([
           ...base,
@@ -102,123 +124,384 @@ export default async function HomePage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }}
       />
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        {/* Main Editorial Column (rendered first in DOM for Core Web Vitals) */}
-        <div className="lg:col-span-8 space-y-10">
-          <MorningBriefingCard briefing={morningBriefing} />
-
-          {/* Primary Hero Article */}
-          {heroArticle && (
-            <section aria-label="Articol principal">
-              <article className="border border-[var(--border-hairline)] bg-[var(--bg-surface)] overflow-hidden group">
-                <Link
-                  href={`/articol/${heroArticle.slug}`}
-                  className="relative block aspect-[16/9] w-full overflow-hidden bg-[var(--bg-elevated)]"
+      <div className="space-y-10">
+        {/* ================================================================
+            1. ABOVE-THE-FOLD 3-COLUMN URBAN OBSERVER HERO GRID
+           ================================================================ */}
+        {heroThree.length > 0 && (
+          <section aria-label="Știri principale">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-7 lg:gap-0 lg:divide-x divide-[var(--border-hairline)]">
+              {heroThree.map((art, idx) => (
+                <article
+                  key={art.slug}
+                  className={`group flex flex-col ${
+                    idx === 0
+                      ? 'lg:pr-6'
+                      : idx === 1
+                      ? 'lg:px-6'
+                      : 'lg:pl-6'
+                  }`}
                 >
-                  <Image
-                    src={heroArticle.coverImageUrl}
-                    alt={heroArticle.coverImageAlt || heroArticle.title}
-                    width={heroArticle.coverImageWidth || 1280}
-                    height={heroArticle.coverImageHeight || 720}
-                    sizes="(max-width: 1024px) 100vw, 820px"
-                    priority
-                    fetchPriority="high"
-                    referrerPolicy="no-referrer"
-                    className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-500"
-                  />
-                  <div
-                    className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-transparent"
-                    aria-hidden="true"
-                  />
-                  <div className="absolute inset-x-0 bottom-0 p-5 sm:p-7">
-                    <p className="text-xs font-semibold text-[#f8f2e7]/90 mb-2">
-                      <span className="text-[var(--accent)] uppercase tracking-wider font-bold">
-                        {heroArticle.category}
-                      </span>
-                      {' · '}
-                      <time dateTime={heroArticle.publishedAt}>
-                        {formatRomanianDate(heroArticle.publishedAt)}
-                      </time>
-                      {' · '}
-                      <span>De {heroArticle.authorName || 'Enache Silviu'}</span>
-                    </p>
-                    <h1 className="font-editorial text-2xl sm:text-4xl font-bold text-white leading-tight max-w-3xl">
-                      {heroArticle.title}
-                    </h1>
-                  </div>
-                </Link>
-
-                <div className="p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-t border-[var(--border-hairline)]">
-                  <p className="text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed flex-1">
-                    {heroArticle.excerpt}
-                  </p>
                   <Link
-                    href={`/articol/${heroArticle.slug}`}
-                    className="shrink-0 px-4 py-2.5 text-xs font-semibold uppercase tracking-wider bg-[var(--accent)] text-[var(--accent-contrast)] hover:bg-[var(--accent-hover)] transition-colors text-center whitespace-nowrap"
+                    href={`/articol/${art.slug}`}
+                    className="block aspect-[16/10] w-full overflow-hidden bg-[var(--bg-subtle)]"
                   >
-                    Citește articolul
+                    <Image
+                      src={art.coverImageUrl || '/media/dolj-craiova-center.jpg'}
+                      alt={art.coverImageAlt || art.title}
+                      width={art.coverImageWidth || 1280}
+                      height={art.coverImageHeight || 720}
+                      sizes="(max-width: 1024px) 100vw, 400px"
+                      priority={idx === 0}
+                      fetchPriority={idx === 0 ? 'high' : 'auto'}
+                      referrerPolicy="no-referrer"
+                      className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
+                    />
                   </Link>
-                </div>
-              </article>
-            </section>
-          )}
 
-          {/* Fierbinte 🔥 Block (Top 3 last 24h) */}
-          {fierbinte.length > 0 && (
-            <section
-              aria-labelledby="fierbinte-heading"
-              className="border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 sm:p-6"
-            >
-              <div className="flex items-center justify-between gap-3 pb-3 mb-4 border-b border-[var(--border-hairline)]">
-                <h2
-                  id="fierbinte-heading"
-                  className="text-sm font-bold uppercase tracking-wider text-[var(--text-primary)] inline-flex items-center gap-2"
+                  {/* Signature overlapped white multi-line boxed title */}
+                  <div className="-mt-7 relative z-10 px-3 text-center">
+                    {idx === 0 ? (
+                      <h1 className="font-display text-2xl sm:text-[26px] font-extrabold">
+                        <Link href={`/articol/${art.slug}`} className="uo-boxed-title">
+                          {art.title}
+                        </Link>
+                      </h1>
+                    ) : (
+                      <h2 className="font-display text-2xl sm:text-[25px] font-extrabold">
+                        <Link href={`/articol/${art.slug}`} className="uo-boxed-title">
+                          {art.title}
+                        </Link>
+                      </h2>
+                    )}
+                  </div>
+
+                  {/* | CATEGORY | Author */}
+                  <div className="mt-3.5 flex items-center justify-center gap-2 text-xs text-[var(--text-muted)]">
+                    <Link href={`/categorie/${art.categorySlug}`} className="uo-cat-tag">
+                      {art.category}
+                    </Link>
+                    <span className="font-semibold text-[var(--text-primary)]">
+                      {art.authorName || 'Enache Silviu'}
+                    </span>
+                  </div>
+
+                  {/* Roboto Slab Excerpt */}
+                  <p className="mt-3 font-slab text-[14px] text-[var(--text-secondary)] leading-relaxed text-center line-clamp-3">
+                    {art.excerpt}
+                  </p>
+                </article>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* ================================================================
+            2. SECONDARY 4-COLUMN COMPACT OVERLAPPED ROW
+           ================================================================ */}
+        {secondaryFour.length > 0 && (
+          <section
+            aria-label="Alte știri importante"
+            className="pt-8 border-t border-[var(--border-hairline)]"
+          >
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-0 lg:divide-x divide-[var(--border-hairline)]">
+              {secondaryFour.map((art, idx) => (
+                <article
+                  key={art.slug}
+                  className={`group flex flex-col ${
+                    idx === 0
+                      ? 'lg:pr-5'
+                      : idx === secondaryFour.length - 1
+                      ? 'lg:pl-5'
+                      : 'lg:px-5'
+                  }`}
                 >
-                  <Flame className="w-4 h-4 text-[var(--accent)]" />
-                  <span>Fierbinte 🔥</span>
-                </h2>
-                <span className="text-xs text-[var(--text-muted)]">
-                  Top 3 în ultimele 24 de ore
+                  <Link
+                    href={`/articol/${art.slug}`}
+                    className="block aspect-[16/10] w-full overflow-hidden bg-[var(--bg-subtle)]"
+                  >
+                    <Image
+                      src={art.coverImageUrl || '/media/dolj-craiova-center.jpg'}
+                      alt={art.coverImageAlt || art.title}
+                      width={640}
+                      height={400}
+                      sizes="(max-width: 640px) 100vw, 300px"
+                      loading="lazy"
+                      referrerPolicy="no-referrer"
+                      className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
+                    />
+                  </Link>
+                  <div className="-mt-5 relative z-10 px-2 text-center max-w-[92%] mx-auto">
+                    <h3 className="font-display text-lg font-extrabold">
+                      <Link href={`/articol/${art.slug}`} className="uo-boxed-title">
+                        {art.title}
+                      </Link>
+                    </h3>
+                  </div>
+                  <div className="mt-3 flex items-center justify-center gap-2 text-[11px] text-[var(--text-muted)]">
+                    <Link href={`/categorie/${art.categorySlug}`} className="uo-cat-tag">
+                      {art.category}
+                    </Link>
+                    <span className="font-medium text-[var(--text-secondary)]">
+                      {art.authorName || 'Enache Silviu'}
+                    </span>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* ================================================================
+            3. URBAN OBSERVER BORDERED CTA BANNER + MORNING BRIEFING
+           ================================================================ */}
+        <section aria-label="Dolj24 comunitate și briefing" className="space-y-6">
+          <div className="uo-hard-box p-5 sm:p-7 grid grid-cols-1 md:grid-cols-12 items-center gap-6">
+            <div className="md:col-span-8 flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6">
+              <div className="shrink-0">
+                <span className="font-masthead text-4xl sm:text-5xl font-black leading-none text-[var(--text-primary)] block">
+                  {settings.siteName}
                 </span>
+                <span className="block h-[3px] w-20 bg-[var(--accent)] mt-1.5" />
+              </div>
+              <p className="font-slab text-sm sm:text-[15px] text-[var(--text-secondary)] leading-relaxed">
+                Ai surprins un eveniment în Craiova sau în județul Dolj? Trimite-ne fotografii și detalii în 30 de secunde sau urmărește alertele locale în timp real.
+              </p>
+            </div>
+            <div className="md:col-span-4 md:border-l md:border-[var(--border-hairline)] md:pl-6 flex flex-wrap sm:flex-nowrap md:flex-col lg:flex-row items-center justify-end gap-2.5">
+              <Link
+                href="/trimite-stire"
+                className="w-full sm:w-auto text-center px-5 py-3 bg-[var(--accent)] text-[var(--accent-contrast)] font-display text-sm font-extrabold uppercase tracking-widest hover:bg-[var(--accent-hover)] transition-colors whitespace-nowrap"
+              >
+                Trimite o știre
+              </Link>
+              <Link
+                href="/alerte-dolj"
+                className="w-full sm:w-auto text-center px-4 py-3 border-2 border-[var(--border-hairline)] text-[var(--text-primary)] font-display text-sm font-extrabold uppercase tracking-widest hover:bg-[var(--text-primary)] hover:text-[var(--bg-canvas)] transition-colors whitespace-nowrap"
+              >
+                Alerte Dolj
+              </Link>
+            </div>
+          </div>
+
+          <MorningBriefingCard briefing={morningBriefing} />
+        </section>
+
+        {/* ================================================================
+            4. 3-COLUMN ASYMMETRIC SPOTLIGHT (TOP 5 | FEATURE | WIRE)
+           ================================================================ */}
+        <section
+          aria-label="Top 5 și prim-plan"
+          className="pt-8 border-t-2 border-[var(--border-hairline)]"
+        >
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-0 lg:divide-x divide-[var(--border-hairline)]">
+            {/* LEFT (3 cols): Crimson Bar + Top 5 Ranked List with Giant Watermark Numerals */}
+            <div className="lg:col-span-3 lg:pr-6">
+              <div className="bg-[var(--accent)] text-[var(--accent-contrast)] px-3.5 py-2 mb-4">
+                <h2 className="font-display italic text-xl font-extrabold uppercase tracking-wide">
+                  Top 5 Citite
+                </h2>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-5 divide-y md:divide-y-0 md:divide-x divide-[var(--border-hairline)]">
-                {fierbinte.map((item, idx) => (
-                  <article
-                    key={item.slug}
-                    className={idx > 0 ? 'pt-4 md:pt-0 md:pl-5' : ''}
-                  >
-                    <p className="text-xs text-[var(--text-muted)] mb-1.5 flex items-center gap-1.5">
-                      <span className="font-bold text-[var(--accent)] tabular-nums">
-                        0{idx + 1}
-                      </span>
-                      <span>·</span>
-                      <Link
-                        href={`/categorie/${item.categorySlug}`}
-                        className="font-semibold text-[var(--text-secondary)] hover:text-[var(--accent)]"
+              <ol className="divide-y divide-[var(--border-hairline)]">
+                {topFiveList.map((art, idx) => (
+                  <li key={`${art.slug}-${idx}`} className="py-3.5 first:pt-1 relative group">
+                    <div className="flex items-start gap-3">
+                      <span
+                        aria-hidden="true"
+                        className="font-slab text-[44px] leading-none font-normal text-[var(--numeral-ghost)] select-none shrink-0 w-7 text-center"
                       >
-                        {item.category}
+                        {idx + 1}
+                      </span>
+                      <div className="min-w-0 flex-1 space-y-1">
+                        <Link
+                          href={`/categorie/${art.categorySlug}`}
+                          className="uo-cat-tag"
+                        >
+                          {art.category}
+                        </Link>
+                        <h3 className="font-display text-[18px] font-extrabold leading-tight text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors">
+                          <Link href={`/articol/${art.slug}`}>{art.title}</Link>
+                        </h3>
+                      </div>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </div>
+
+            {/* CENTER (6 cols): Oversized Spotlight Feature + Universitatea Craiova Match Center */}
+            <div className="lg:col-span-6 lg:px-6 space-y-7">
+              {spotlightFeature && (
+                <article className="group">
+                  <Link
+                    href={`/articol/${spotlightFeature.slug}`}
+                    className="block aspect-[16/10] w-full overflow-hidden bg-[var(--bg-subtle)]"
+                  >
+                    <Image
+                      src={spotlightFeature.coverImageUrl || '/media/dolj-craiova-center.jpg'}
+                      alt={spotlightFeature.coverImageAlt || spotlightFeature.title}
+                      width={spotlightFeature.coverImageWidth || 1280}
+                      height={spotlightFeature.coverImageHeight || 720}
+                      sizes="(max-width: 1024px) 100vw, 620px"
+                      loading="lazy"
+                      referrerPolicy="no-referrer"
+                      className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-500"
+                    />
+                  </Link>
+                  <div className="-mt-8 relative z-10 px-4 text-center">
+                    <h2 className="font-display text-2xl sm:text-3xl font-extrabold">
+                      <Link href={`/articol/${spotlightFeature.slug}`} className="uo-boxed-title">
+                        {spotlightFeature.title}
                       </Link>
-                    </p>
-                    <h3 className="font-editorial text-base font-bold text-[var(--text-primary)] leading-snug hover:text-[var(--accent)] transition-colors">
-                      <Link href={`/articol/${item.slug}`}>{item.title}</Link>
+                    </h2>
+                  </div>
+                  <div className="mt-4 flex flex-wrap items-center justify-center gap-2 text-xs text-[var(--text-muted)]">
+                    <Link
+                      href={`/categorie/${spotlightFeature.categorySlug}`}
+                      className="uo-cat-tag"
+                    >
+                      {spotlightFeature.category}
+                    </Link>
+                    <span className="font-semibold text-[var(--text-primary)]">
+                      {spotlightFeature.authorName || 'Enache Silviu'}
+                    </span>
+                    <span>·</span>
+                    <time dateTime={spotlightFeature.publishedAt}>
+                      {formatRomanianDate(spotlightFeature.publishedAt)}
+                    </time>
+                  </div>
+                  <p className="mt-3 font-slab text-[15px] text-[var(--text-secondary)] leading-relaxed text-center max-w-xl mx-auto">
+                    {spotlightFeature.excerpt}
+                  </p>
+                </article>
+              )}
+
+              <CraiovaMatchCenter compact />
+            </div>
+
+            {/* RIGHT (3 cols): Crisp Text-Only Stacked Wire */}
+            <div className="lg:col-span-3 lg:pl-6">
+              <div className="border-b-2 border-[var(--border-hairline)] pb-1.5 mb-3">
+                <h2 className="font-display italic text-xl font-extrabold uppercase tracking-wide text-[var(--text-primary)]">
+                  Flux Rapid
+                </h2>
+              </div>
+              <div className="divide-y divide-[var(--border-hairline)]">
+                {wireSeven.map((art) => (
+                  <article key={art.slug} className="py-3 first:pt-1 group space-y-1">
+                    <h3 className="font-display text-[17px] font-extrabold leading-snug text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors">
+                      <Link href={`/articol/${art.slug}`}>{art.title}</Link>
                     </h3>
+                    <div className="flex items-center gap-2 text-[11px] text-[var(--text-muted)]">
+                      <Link href={`/categorie/${art.categorySlug}`} className="uo-cat-tag">
+                        {art.category}
+                      </Link>
+                      <time dateTime={art.publishedAt}>{shortRoDate(art.publishedAt)}</time>
+                    </div>
                   </article>
                 ))}
               </div>
-            </section>
-          )}
+            </div>
+          </div>
+        </section>
 
-          {/* Interactive Category Filter Chips, News Grid & Sport Section */}
-          <CraiovaMatchCenter compact />
+        {/* ================================================================
+            5. "NU RATA" (DON'T MISS) STRIPED BAND + 2-COLUMN SPLIT
+           ================================================================ */}
+        {dontMissGrid.length > 0 && (
+          <section aria-labelledby="nu-rata-heading" className="space-y-7">
+            <div className="uo-striped-band">
+              <h2 id="nu-rata-heading" className="uo-striped-plaque text-[var(--text-primary)]">
+                Nu rata
+              </h2>
+            </div>
 
-          <HomeNewsFeed articles={feedArticles} categories={categories} />
-        </div>
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+              {/* Left 7 cols: 2x2 photo cards with overlapped titles */}
+              <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-6">
+                {dontMissGrid.map((art) => (
+                  <article key={art.slug} className="group flex flex-col">
+                    <Link
+                      href={`/articol/${art.slug}`}
+                      className="block aspect-[16/10] w-full overflow-hidden bg-[var(--bg-subtle)]"
+                    >
+                      <Image
+                        src={art.coverImageUrl || '/media/dolj-craiova-center.jpg'}
+                        alt={art.coverImageAlt || art.title}
+                        width={640}
+                        height={400}
+                        sizes="(max-width: 640px) 100vw, 350px"
+                        loading="lazy"
+                        referrerPolicy="no-referrer"
+                        className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
+                      />
+                    </Link>
+                    <div className="-mt-6 relative z-10 px-2.5 text-center">
+                      <h3 className="font-display text-lg sm:text-xl font-extrabold">
+                        <Link href={`/articol/${art.slug}`} className="uo-boxed-title">
+                          {art.title}
+                        </Link>
+                      </h3>
+                    </div>
+                    <div className="mt-3 flex items-center justify-center gap-2 text-xs text-[var(--text-muted)]">
+                      <Link href={`/categorie/${art.categorySlug}`} className="uo-cat-tag">
+                        {art.category}
+                      </Link>
+                      <time dateTime={art.publishedAt}>{shortRoDate(art.publishedAt)}</time>
+                    </div>
+                  </article>
+                ))}
+              </div>
 
-        {/* Deferred Sidebar Widgets Column */}
-        <div className="lg:col-span-4 lg:sticky lg:top-24">
-          <SidebarWidgets mostRead={mostRead} showSport />
-        </div>
+              {/* Right 5 cols: 3 bold text-only editorial picks */}
+              <div className="lg:col-span-5 lg:border-l lg:border-[var(--border-hairline)] lg:pl-7 flex flex-col justify-between divide-y divide-[var(--border-hairline)]">
+                {dontMissText.map((art, idx) => (
+                  <article
+                    key={`${art.slug}-dm-${idx}`}
+                    className={`group space-y-2 ${idx === 0 ? 'pb-5' : 'py-5'}`}
+                  >
+                    <div className="flex items-center gap-2 text-xs text-[var(--text-muted)]">
+                      <span className="font-display text-sm font-extrabold text-[var(--accent)] tabular-nums">
+                        0{idx + 1}
+                      </span>
+                      <Link href={`/categorie/${art.categorySlug}`} className="uo-cat-tag">
+                        {art.category}
+                      </Link>
+                      <time dateTime={art.publishedAt}>{shortRoDate(art.publishedAt)}</time>
+                    </div>
+                    <h3 className="font-display text-2xl font-extrabold leading-tight text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors">
+                      <Link href={`/articol/${art.slug}`}>{art.title}</Link>
+                    </h3>
+                    <p className="font-slab text-sm text-[var(--text-secondary)] leading-relaxed line-clamp-2">
+                      {art.excerpt}
+                    </p>
+                  </article>
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
+
+        {/* ================================================================
+            6. "ULTIMELE ȘTIRI" STRIPED BAND + NEWS FEED + LIVE SIDEBAR
+           ================================================================ */}
+        <section aria-labelledby="ultimele-stiri-heading" className="space-y-7">
+          <div className="uo-striped-band">
+            <h2 id="ultimele-stiri-heading" className="uo-striped-plaque text-[var(--accent)]">
+              Ultimele știri
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            <div className="lg:col-span-8">
+              <HomeNewsFeed articles={articles} categories={categories} />
+            </div>
+            <div className="lg:col-span-4 lg:border-l lg:border-[var(--border-hairline)] lg:pl-7">
+              <SidebarWidgets mostRead={mostRead} />
+            </div>
+          </div>
+        </section>
       </div>
     </SiteShell>
   );

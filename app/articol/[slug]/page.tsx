@@ -271,11 +271,16 @@ export default async function ArticlePage({
           </nav>
 
           <header className="mb-6">
-            <h1 className="font-editorial text-3xl sm:text-4xl font-bold text-[var(--text-primary)] leading-tight mb-4">
+            <div className="mb-3">
+              <Link href={`/categorie/${article.categorySlug}`} className="uo-cat-tag">
+                {article.category}
+              </Link>
+            </div>
+            <h1 className="font-display text-3xl sm:text-5xl font-extrabold text-[var(--text-primary)] leading-[1.08] mb-4">
               {article.title}
             </h1>
 
-            <p className="text-base sm:text-lg text-[var(--text-secondary)] leading-relaxed mb-4">
+            <p className="font-slab text-base sm:text-lg text-[var(--text-secondary)] leading-relaxed mb-4">
               {article.excerpt}
             </p>
 
