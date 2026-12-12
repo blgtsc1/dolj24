@@ -86,9 +86,10 @@ export function HomeNewsFeed({
 
   const pageNumbers = getPageNumbers(safePage, totalPages);
 
-  // Split into Urban Observer dual-column rhythm: left = horizontal list cards, right = vertical overlapped cards
-  const leftListArticles = paginatedArticles.filter((_, idx) => idx % 2 === 0);
-  const rightCardArticles = paginatedArticles.filter((_, idx) => idx % 2 === 1);
+  // Split proportionally (~70% compact horizontal rows left, ~30% taller vertical cards right) so both columns + sidebar end on the same baseline
+  const leftSplitCount = Math.max(1, Math.ceil(paginatedArticles.length * 0.7));
+  const leftListArticles = paginatedArticles.slice(0, leftSplitCount);
+  const rightCardArticles = paginatedArticles.slice(leftSplitCount);
 
   return (
     <section ref={sectionRef} id="stiri-feed" className="scroll-mt-24 space-y-6">
