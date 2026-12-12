@@ -6,7 +6,6 @@ import {
 } from 'next/font/google';
 import './globals.css';
 import { AppProviders } from '@/components/ThemeAndProviders';
-import { KissFmPlayer } from '@/components/KissFmPlayer';
 import { getSiteSettings } from '@/src/lib/content';
 import { getCanonicalBaseUrl } from '@/src/lib/slugify';
 
@@ -111,7 +110,6 @@ export default async function RootLayout({
           ga4MeasurementId={ga4Id}
         >
           {children}
-          <KissFmPlayer />
         </AppProviders>
       </body>
     </html>

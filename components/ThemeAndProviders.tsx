@@ -21,7 +21,7 @@ import { auth, db, googleProvider } from '@/src/lib/firebase';
 import type { ThemeId } from '@/src/data/mock';
 
 export const THEME_OPTIONS: Array<{ id: ThemeId; label: string; swatch: string }> = [
-  { id: 'urban', label: 'Urban', swatch: '#E04040' },
+  { id: 'urban', label: 'Urban', swatch: '#C93B3B' },
   { id: 'intunecata', label: 'Întunecată', swatch: '#E58A44' },
   { id: 'oceanica', label: 'Oceanică', swatch: '#42BEF5' },
   { id: 'naturala', label: 'Naturală', swatch: '#52D68A' },

@@ -7,23 +7,23 @@
 
 :root,
 [data-theme="urban"] {
-  --bg-canvas: #ffffff;
-  --bg-surface: #ffffff;
-  --bg-elevated: #f6f6f6;
-  --bg-subtle: #ededed;
-  --border-hairline: #000000;
-  --border-muted: #dadada;
-  --text-primary: #000000;
-  --text-secondary: #333333;
-  --text-muted: #666666;
-  --accent: #e04040;
-  --accent-hover: #f35858;
-  --accent-contrast: #ffffff;
-  --danger: #d92d2d;
-  --success: #15803d;
-  --warning: #b45309;
-  --numeral-ghost: #e4e4e4;
-  --stripe-line: rgba(0, 0, 0, 0.24);
+  --bg-canvas: #f8f5ef;
+  --bg-surface: #fcfbf7;
+  --bg-elevated: #f1ece3;
+  --bg-subtle: #eae3d7;
+  --border-hairline: #231f1b;
+  --border-muted: #d8cfc0;
+  --text-primary: #1b1815;
+  --text-secondary: #413b34;
+  --text-muted: #6e655b;
+  --accent: #c93b3b;
+  --accent-hover: #ad2e2e;
+  --accent-contrast: #fcfbf7;
+  --danger: #c62828;
+  --success: #1b7a43;
+  --warning: #a65c0a;
+  --numeral-ghost: #dfd7c9;
+  --stripe-line: rgba(35, 31, 27, 0.2);
   color-scheme: light;
 }
 
