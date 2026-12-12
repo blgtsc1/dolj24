@@ -1,8 +1,6 @@
 import type { Metadata } from 'next';
 import Script from 'next/script';
 import {
-  Big_Shoulders,
-  Big_Shoulders_Inline,
   Roboto_Slab,
   Work_Sans,
 } from 'next/font/google';
@@ -11,20 +9,6 @@ import { AppProviders } from '@/components/ThemeAndProviders';
 import { KissFmPlayer } from '@/components/KissFmPlayer';
 import { getSiteSettings } from '@/src/lib/content';
 import { getCanonicalBaseUrl } from '@/src/lib/slugify';
-
-const mastheadFont = Big_Shoulders_Inline({
-  subsets: ['latin', 'latin-ext'],
-  weight: ['700', '900'],
-  display: 'swap',
-  variable: '--font-masthead',
-});
-
-const displayFont = Big_Shoulders({
-  subsets: ['latin', 'latin-ext'],
-  weight: ['700', '800'],
-  display: 'swap',
-  variable: '--font-display',
-});
 
 const robotoSlab = Roboto_Slab({
   subsets: ['latin', 'latin-ext'],
@@ -107,9 +91,17 @@ export default async function RootLayout({
       lang="ro"
       data-theme={initialTheme}
       data-scroll-behavior="smooth"
-      className={`${mastheadFont.variable} ${displayFont.variable} ${robotoSlab.variable} ${workSans.variable}`}
+      className={`${robotoSlab.variable} ${workSans.variable}`}
       suppressHydrationWarning
     >
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Inline:opsz,wght@10..72,700..900&family=Big+Shoulders:opsz,wght@10..72,700..800&display=swap"
+        />
+      </head>
       <body className="min-h-screen antialiased">
         <Script id="dolj-theme-init" strategy="beforeInteractive">
           {themeInitScript}

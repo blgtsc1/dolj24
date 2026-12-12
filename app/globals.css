@@ -127,14 +127,14 @@ body {
 
 /* Urban Observer Typography Helpers */
 .font-masthead {
-  font-family: var(--font-masthead), var(--font-display), Impact, sans-serif;
+  font-family: 'Big Shoulders Inline', 'Big Shoulders', Impact, sans-serif;
   letter-spacing: -0.02em;
   text-transform: uppercase;
 }
 
 .font-display,
 .font-editorial {
-  font-family: var(--font-display), var(--font-serif), Georgia, sans-serif;
+  font-family: 'Big Shoulders', var(--font-serif), Georgia, sans-serif;
   letter-spacing: -0.01em;
 }
 
@@ -168,7 +168,7 @@ body {
 .uo-cat-tag {
   display: inline-block;
   color: var(--accent);
-  font-family: var(--font-display), var(--font-sans), sans-serif;
+  font-family: 'Big Shoulders', var(--font-sans), sans-serif;
   font-weight: 800;
   font-size: 0.78rem;
   line-height: 1.1;
@@ -211,7 +211,7 @@ body {
   border: 1px solid var(--border-hairline);
   box-shadow: 0 3px 0 var(--border-hairline);
   padding: 0.25rem 1.25rem;
-  font-family: var(--font-display), sans-serif;
+  font-family: 'Big Shoulders', sans-serif;
   font-style: italic;
   font-weight: 800;
   font-size: 1.45rem;
@@ -261,7 +261,7 @@ body {
 }
 
 .article-prose h2 {
-  font-family: var(--font-display), var(--font-serif), sans-serif;
+  font-family: 'Big Shoulders', var(--font-serif), sans-serif;
   color: var(--text-primary);
   font-size: 1.75rem;
   font-weight: 800;
@@ -272,7 +272,7 @@ body {
 }
 
 .article-prose h3 {
-  font-family: var(--font-display), var(--font-serif), sans-serif;
+  font-family: 'Big Shoulders', var(--font-serif), sans-serif;
   color: var(--text-primary);
   font-size: 1.4rem;
   font-weight: 700;
