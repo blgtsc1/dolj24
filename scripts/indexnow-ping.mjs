@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 const HOST = (process.env.INDEXNOW_HOST || 'dolj24.com').replace(/^https?:\/\//, '').replace(/\/+$/, '');
 const KEY_FILE = path.join(process.cwd(), 'data', 'indexnow-key.txt');
@@ -33,7 +34,7 @@ export async function pingIndexNow(urls = []) {
   }
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const cliUrls = process.argv.slice(2).filter((u) => u.startsWith('http'));
   if (cliUrls.length > 0) {
     await pingIndexNow(cliUrls);

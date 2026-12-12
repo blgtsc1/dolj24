@@ -51,16 +51,6 @@ export function SiteFooter({ settings, categories, footerNav }: SiteFooterProps)
                   </Link>
                 </li>
               ))}
-              <li>
-                <a
-                  href="https://github.com/blgtsc1/dolj24"
-                  target="_blank"
-                  rel="me noopener noreferrer"
-                  className="hover:text-[var(--accent)] transition-colors"
-                >
-                  GitHub Dolj24 (Open Source)
-                </a>
-              </li>
             </ul>
           </div>
 
@@ -113,16 +103,6 @@ export function SiteFooter({ settings, categories, footerNav }: SiteFooterProps)
               <li>
                 <a href="/llms.txt" className="hover:text-[var(--accent)] transition-colors">
                   Index AI (llms.txt)
-                </a>
-              </li>
-              <li>
-                <a
-                  href="https://github.com/blgtsc1/dolj24"
-                  target="_blank"
-                  rel="me noopener noreferrer"
-                  className="hover:text-[var(--accent)] transition-colors"
-                >
-                  GitHub Dolj24 (Open Source)
                 </a>
               </li>
             </ul>
