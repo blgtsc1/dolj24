@@ -1,0 +1,60 @@
+{
+  "name": "dolj24",
+  "version": "1.0.0",
+  "description": "Dolj24 — Portal de știri locale pentru Craiova și județul Dolj construit cu Next.js, Firebase Firestore și Google Gemini AI.",
+  "license": "MIT",
+  "homepage": "https://dolj24.com",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/blgtsc1/dolj24.git"
+  },
+  "bugs": {
+    "url": "https://github.com/blgtsc1/dolj24/issues"
+  },
+  "keywords": [
+    "dolj24",
+    "craiova",
+    "dolj",
+    "stiri-locale",
+    "romania",
+    "nextjs",
+    "firebase",
+    "firestore",
+    "gemini-ai",
+    "news-portal",
+    "seo",
+    "rss"
+  ],
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build --webpack",
+    "start": "next start",
+    "lint": "eslint firestore.rules && tsc --noEmit"
+  },
+  "dependencies": {
+    "@firebase/eslint-plugin-security-rules": "^0.0.2",
+    "@google/genai": "^3.9.0",
+    "eslint": "^10.16.0",
+    "firebase": "^10.12.0",
+    "hls.js": "^1.7.5",
+    "lucide-react": "^0.475.0",
+    "motion": "^11.16.0",
+    "next": "^16.2.4",
+    "react": "19.0.0",
+    "react-dom": "19.0.0",
+    "react-is": "^19.3.1",
+    "react-quill-new": "^3.3.3",
+    "recharts": "^3.11.3",
+    "rss-parser": "^3.13.0",
+    "sharp": "^0.33.5"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.2.4",
+    "@types/node": "^20",
+    "@types/react": "19.0.2",
+    "@types/react-dom": "19.0.2",
+    "postcss": "^8",
+    "tailwindcss": "^4.2.4",
+    "typescript": "^5"
+  }
+}

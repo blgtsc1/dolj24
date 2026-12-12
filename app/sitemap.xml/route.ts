@@ -1,0 +1,121 @@
+import { NextResponse } from 'next/server';
+import {
+  getCategories,
+  getRealPublishedArticles,
+  getPublishedPages,
+  getSiteSettings,
+} from '@/src/lib/content';
+import { getCanonicalBaseUrl } from '@/src/lib/slugify';
+
+export const dynamic = 'force-dynamic';
+
+function escapeXml(str: string): string {
+  return str
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;');
+}
+
+const UTILITY_SLUGS = new Set(['curs-valutar', 'pret-aur', 'vreme-craiova']);
+
+export async function GET() {
+  const [articles, categories, pages, settings] = await Promise.all([
+    getRealPublishedArticles(),
+    getCategories(),
+    getPublishedPages(),
+    getSiteSettings(),
+  ]);
+  const baseUrl = getCanonicalBaseUrl(settings.siteUrl);
+
+  const urls: Array<{ loc: string; lastmod?: string; changefreq: string; priority: string }> = [
+    {
+      loc: `${baseUrl}/`,
+      lastmod: articles[0]?.updatedAt || new Date().toISOString(),
+      changefreq: 'hourly',
+      priority: '1.0',
+    },
+    {
+      loc: `${baseUrl}/curs-valutar`,
+      lastmod: pages.find((p) => p.slug === 'curs-valutar')?.updatedAt,
+      changefreq: 'daily',
+      priority: '0.9',
+    },
+    {
+      loc: `${baseUrl}/pret-aur`,
+      lastmod: pages.find((p) => p.slug === 'pret-aur')?.updatedAt,
+      changefreq: 'daily',
+      priority: '0.9',
+    },
+    {
+      loc: `${baseUrl}/alerte-dolj`,
+      changefreq: 'hourly',
+      priority: '0.85',
+    },
+    {
+      loc: `${baseUrl}/util-dolj`,
+      changefreq: 'daily',
+      priority: '0.85',
+    },
+    {
+      loc: `${baseUrl}/trimite-stire`,
+      changefreq: 'monthly',
+      priority: '0.6',
+    },
+    {
+      loc: `${baseUrl}/vreme/craiova`,
+      lastmod: pages.find((p) => p.slug === 'vreme-craiova')?.updatedAt,
+      changefreq: 'hourly',
+      priority: '0.9',
+    },
+  ];
+
+  for (const cat of categories) {
+    urls.push({
+      loc: `${baseUrl}/categorie/${cat.slug}`,
+      changefreq: 'daily',
+      priority: '0.8',
+    });
+  }
+
+  for (const art of articles) {
+    urls.push({
+      loc: `${baseUrl}/articol/${art.slug}`,
+      lastmod: art.updatedAt || art.publishedAt,
+      changefreq: 'weekly',
+      priority: '0.85',
+    });
+  }
+
+  for (const page of pages) {
+    if (UTILITY_SLUGS.has(page.slug)) continue;
+    urls.push({
+      loc: `${baseUrl}/pagina/${page.slug}`,
+      lastmod: page.updatedAt,
+      changefreq: 'monthly',
+      priority: '0.5',
+    });
+  }
+
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${urls
+  .map(
+    (u) => `  <url>
+    <loc>${escapeXml(u.loc)}</loc>${u.lastmod ? `\n    <lastmod>${escapeXml(u.lastmod)}</lastmod>` : ''}
+    <changefreq>${u.changefreq}</changefreq>
+    <priority>${u.priority}</priority>
+  </url>`
+  )
+  .join('\n')}
+</urlset>`;
+
+  return new NextResponse(xml, {
+    status: 200,
+    headers: {
+      'Content-Type': 'application/xml; charset=utf-8',
+      'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600',
+    },
+  });
+}

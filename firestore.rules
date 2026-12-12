@@ -1,0 +1,308 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 1: Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Minimal shared primitives at database scope
+    function isVerified() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isAdmin() {
+      return isVerified() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        (request.auth.token.email is string &&
+          exists(/databases/$(database)/documents/admins/$(request.auth.token.email)))
+      );
+    }
+
+    // --- Collection Rules (validators scoped inside each match block) ---
+
+    match /admins/{adminId} {
+      function isValidAdminId(id) {
+        return id is string && id.size() >= 3 && id.size() <= 200 && id.matches('^[a-zA-Z0-9._%+\\-@]+$');
+      }
+      function isValidAdmin(data) {
+        return data.keys().hasAll(['email', 'role']) &&
+          data.keys().hasOnly(['email', 'role', 'addedAt']) &&
+          data.email is string && data.email.size() >= 3 && data.email.size() <= 200 &&
+          data.role in ['admin', 'editor'];
+      }
+      allow get: if isValidAdminId(adminId) && (
+        isAdmin() ||
+        (isVerified() && (adminId == request.auth.uid || adminId == request.auth.token.email))
+      );
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidAdminId(adminId) && isValidAdmin(request.resource.data);
+      allow update: if isAdmin() && isValidAdminId(adminId) && isValidAdmin(request.resource.data);
+      allow delete: if isAdmin() && isValidAdminId(adminId);
+    }
+
+    match /articles/{articleId} {
+      function isValidArticle(data) {
+        return data.keys().hasAll(['slug', 'title', 'excerpt', 'body', 'category', 'status', 'commentsEnabled']) &&
+          data.keys().hasOnly([
+            'slug', 'title', 'excerpt', 'body', 'category', 'categorySlug', 'tags',
+            'coverImageUrl', 'coverImageAlt', 'coverImageWidth', 'coverImageHeight',
+            'authorName', 'status', 'publishedAt', 'updatedAt', 'createdAt',
+            'commentsEnabled', 'metaTitle', 'metaDescription', 'views24h', 'viewsTotal'
+          ]) &&
+          data.slug is string && data.slug.size() >= 1 && data.slug.size() <= 160 &&
+          data.slug.matches('^[a-z0-9]+(?:-[a-z0-9]+)*$') &&
+          data.title is string && data.title.size() >= 3 && data.title.size() <= 200 &&
+          data.excerpt is string && data.excerpt.size() <= 400 &&
+          data.body is string && data.body.size() <= 50000 &&
+          data.category is string && data.category.size() >= 1 && data.category.size() <= 80 &&
+          data.status in ['draft', 'published', 'scheduled'] &&
+          data.commentsEnabled is bool &&
+          (!('categorySlug' in data) || (data.categorySlug is string && data.categorySlug.size() <= 80)) &&
+          (!('tags' in data) || (data.tags is list && data.tags.size() <= 10 && (data.tags.size() == 0 || data.tags[0] is string))) &&
+          (!('coverImageUrl' in data) || (data.coverImageUrl is string && data.coverImageUrl.size() <= 500)) &&
+          (!('coverImageAlt' in data) || (data.coverImageAlt is string && data.coverImageAlt.size() <= 200)) &&
+          (!('coverImageWidth' in data) || data.coverImageWidth is number) &&
+          (!('coverImageHeight' in data) || data.coverImageHeight is number) &&
+          (!('authorName' in data) || (data.authorName is string && data.authorName.size() <= 100)) &&
+          (!('metaTitle' in data) || (data.metaTitle is string && data.metaTitle.size() <= 120)) &&
+          (!('metaDescription' in data) || (data.metaDescription is string && data.metaDescription.size() <= 200)) &&
+          (!('views24h' in data) || data.views24h is number) &&
+          (!('viewsTotal' in data) || data.viewsTotal is number);
+      }
+      allow get: if isValidId(articleId) && (resource == null || resource.data.status == 'published' || isAdmin());
+      allow list: if resource.data.status == 'published' || isAdmin();
+      allow create: if isAdmin() && isValidId(articleId) && isValidArticle(request.resource.data);
+      allow update: if isAdmin() && isValidId(articleId) && isValidArticle(request.resource.data);
+      allow delete: if isAdmin() && isValidId(articleId);
+    }
+
+    match /redirects/{redirectId} {
+      function isValidRedirect(data) {
+        return data.keys().hasAll(['fromSlug', 'toSlug']) &&
+          data.keys().hasOnly(['fromSlug', 'toSlug', 'createdAt']) &&
+          data.fromSlug is string && data.fromSlug.size() >= 1 && data.fromSlug.size() <= 160 &&
+          data.toSlug is string && data.toSlug.size() >= 1 && data.toSlug.size() <= 160;
+      }
+      allow get: if isValidId(redirectId);
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidId(redirectId) && isValidRedirect(request.resource.data);
+      allow update: if isAdmin() && isValidId(redirectId) && isValidRedirect(request.resource.data);
+      allow delete: if isAdmin() && isValidId(redirectId);
+    }
+
+    match /pages/{pageId} {
+      function isValidPage(data) {
+        return data.keys().hasAll(['slug', 'title', 'body', 'status']) &&
+          data.keys().hasOnly(['slug', 'title', 'body', 'metaTitle', 'metaDescription', 'status', 'updatedAt', 'createdAt']) &&
+          data.slug is string && data.slug.size() >= 1 && data.slug.size() <= 120 &&
+          data.slug.matches('^[a-z0-9]+(?:-[a-z0-9]+)*$') &&
+          data.title is string && data.title.size() >= 1 && data.title.size() <= 160 &&
+          data.body is string && data.body.size() <= 50000 &&
+          data.status in ['draft', 'published'] &&
+          (!('metaTitle' in data) || (data.metaTitle is string && data.metaTitle.size() <= 120)) &&
+          (!('metaDescription' in data) || (data.metaDescription is string && data.metaDescription.size() <= 200));
+      }
+      allow get: if isValidId(pageId) && (resource == null || resource.data.status == 'published' || isAdmin());
+      allow list: if resource.data.status == 'published' || isAdmin();
+      allow create: if isAdmin() && isValidId(pageId) && isValidPage(request.resource.data);
+      allow update: if isAdmin() && isValidId(pageId) && isValidPage(request.resource.data);
+      allow delete: if isAdmin() && isValidId(pageId);
+    }
+
+    match /categories/{categoryId} {
+      function isValidCategory(data) {
+        return data.keys().hasAll(['slug', 'name', 'order', 'visible']) &&
+          data.keys().hasOnly(['slug', 'name', 'intro', 'metaTitle', 'metaDescription', 'order', 'visible', 'updatedAt']) &&
+          data.slug is string && data.slug.size() >= 1 && data.slug.size() <= 80 &&
+          data.name is string && data.name.size() >= 1 && data.name.size() <= 80 &&
+          data.order is number &&
+          data.visible is bool &&
+          (!('intro' in data) || (data.intro is string && data.intro.size() <= 1000)) &&
+          (!('metaTitle' in data) || (data.metaTitle is string && data.metaTitle.size() <= 120)) &&
+          (!('metaDescription' in data) || (data.metaDescription is string && data.metaDescription.size() <= 200));
+      }
+      allow get: if isValidId(categoryId) && (resource == null || resource.data.visible == true || isAdmin());
+      allow list: if resource.data.visible == true || isAdmin();
+      allow create: if isAdmin() && isValidId(categoryId) && isValidCategory(request.resource.data);
+      allow update: if isAdmin() && isValidId(categoryId) && isValidCategory(request.resource.data);
+      allow delete: if isAdmin() && isValidId(categoryId);
+    }
+
+    match /navigation/{navId} {
+      function isValidNavItem(data) {
+        return data.keys().hasAll(['label', 'href', 'order', 'visible', 'location']) &&
+          data.keys().hasOnly(['label', 'href', 'order', 'visible', 'location', 'updatedAt']) &&
+          data.label is string && data.label.size() >= 1 && data.label.size() <= 80 &&
+          data.href is string && data.href.size() >= 1 && data.href.size() <= 200 &&
+          data.order is number &&
+          data.visible is bool &&
+          data.location in ['header', 'footer'];
+      }
+      allow get: if isValidId(navId) && (resource == null || resource.data.visible == true || isAdmin());
+      allow list: if resource.data.visible == true || isAdmin();
+      allow create: if isAdmin() && isValidId(navId) && isValidNavItem(request.resource.data);
+      allow update: if isAdmin() && isValidId(navId) && isValidNavItem(request.resource.data);
+      allow delete: if isAdmin() && isValidId(navId);
+    }
+
+    match /tickerMessages/{msgId} {
+      function isValidTicker(data) {
+        return data.keys().hasAll(['text', 'order', 'active']) &&
+          data.keys().hasOnly(['text', 'href', 'order', 'active', 'updatedAt']) &&
+          data.text is string && data.text.size() >= 1 && data.text.size() <= 300 &&
+          (!('href' in data) || (data.href is string && data.href.size() <= 200)) &&
+          data.order is number &&
+          data.active is bool;
+      }
+      allow get: if isValidId(msgId) && (resource == null || resource.data.active == true || isAdmin());
+      allow list: if resource.data.active == true || isAdmin();
+      allow create: if isAdmin() && isValidId(msgId) && isValidTicker(request.resource.data);
+      allow update: if isAdmin() && isValidId(msgId) && isValidTicker(request.resource.data);
+      allow delete: if isAdmin() && isValidId(msgId);
+    }
+
+    match /settings/{docId} {
+      function isValidSettings(data) {
+        return data.keys().hasAll(['siteName', 'defaultTheme', 'popupEnabled']) &&
+          data.keys().hasOnly([
+            'siteName', 'siteUrl', 'tagline', 'defaultTheme', 'footerText',
+            'popupTitle', 'popupText', 'popupDelaySeconds', 'popupEnabled',
+            'pushEnabled', 'pushAutoOnPublish',
+            'contactEmail', 'socialFacebook', 'socialInstagram', 'socialYoutube',
+            'googleSiteVerification', 'bingSiteVerification', 'ga4MeasurementId', 'updatedAt'
+          ]) &&
+          data.siteName is string && data.siteName.size() >= 1 && data.siteName.size() <= 80 &&
+          (!('siteUrl' in data) || (data.siteUrl is string && data.siteUrl.size() <= 250)) &&
+          data.defaultTheme in ['intunecata', 'oceanica', 'naturala', 'aurie'] &&
+          data.popupEnabled is bool &&
+          (!('pushEnabled' in data) || data.pushEnabled is bool) &&
+          (!('pushAutoOnPublish' in data) || data.pushAutoOnPublish is bool) &&
+          (!('tagline' in data) || (data.tagline is string && data.tagline.size() <= 200)) &&
+          (!('footerText' in data) || (data.footerText is string && data.footerText.size() <= 500)) &&
+          (!('popupTitle' in data) || (data.popupTitle is string && data.popupTitle.size() <= 120)) &&
+          (!('popupText' in data) || (data.popupText is string && data.popupText.size() <= 300)) &&
+          (!('popupDelaySeconds' in data) || (data.popupDelaySeconds is number && data.popupDelaySeconds >= 0 && data.popupDelaySeconds <= 120)) &&
+          (!('contactEmail' in data) || (data.contactEmail is string && data.contactEmail.size() <= 150)) &&
+          (!('socialFacebook' in data) || (data.socialFacebook is string && data.socialFacebook.size() <= 250)) &&
+          (!('socialInstagram' in data) || (data.socialInstagram is string && data.socialInstagram.size() <= 250)) &&
+          (!('socialYoutube' in data) || (data.socialYoutube is string && data.socialYoutube.size() <= 250)) &&
+          (!('googleSiteVerification' in data) || (data.googleSiteVerification is string && data.googleSiteVerification.size() <= 120)) &&
+          (!('bingSiteVerification' in data) || (data.bingSiteVerification is string && data.bingSiteVerification.size() <= 120)) &&
+          (!('ga4MeasurementId' in data) || (data.ga4MeasurementId is string && data.ga4MeasurementId.size() <= 40));
+      }
+      allow get: if isValidId(docId);
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidId(docId) && isValidSettings(request.resource.data);
+      allow update: if isAdmin() && isValidId(docId) && isValidSettings(request.resource.data);
+      allow delete: if isAdmin() && isValidId(docId);
+    }
+
+    match /subscribers/{subscriberId} {
+      function isValidSubscriber(data) {
+        return data.keys().hasAll(['email', 'status', 'source']) &&
+          data.keys().hasOnly(['email', 'status', 'source', 'confirmToken', 'createdAt', 'confirmedAt']) &&
+          data.email is string && data.email.size() >= 5 && data.email.size() <= 200 &&
+          data.email.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$') &&
+          data.status in ['pending', 'confirmed', 'unsubscribed'] &&
+          data.source is string && data.source.size() >= 1 && data.source.size() <= 60 &&
+          (!('confirmToken' in data) || (data.confirmToken is string && data.confirmToken.size() <= 120));
+      }
+      allow get: if isValidId(subscriberId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(subscriberId) && isValidSubscriber(request.resource.data) && (
+        isAdmin() ||
+        (request.resource.data.status == 'pending' && request.resource.data.createdAt == request.time)
+      );
+      allow update: if isAdmin() && isValidId(subscriberId) && isValidSubscriber(request.resource.data);
+      allow delete: if isAdmin() && isValidId(subscriberId);
+    }
+
+    match /comments/{commentId} {
+      function isValidComment(data) {
+        return data.keys().hasAll(['articleId', 'authorName', 'authorUid', 'text', 'status', 'createdAt']) &&
+          data.keys().hasOnly(['articleId', 'articleSlug', 'authorName', 'authorUid', 'text', 'status', 'createdAt', 'updatedAt']) &&
+          data.articleId is string && data.articleId.size() >= 1 && data.articleId.size() <= 128 &&
+          (!('articleSlug' in data) || (data.articleSlug is string && data.articleSlug.size() <= 160)) &&
+          data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 100 &&
+          data.authorUid is string && data.authorUid.size() >= 1 && data.authorUid.size() <= 128 &&
+          data.text is string && data.text.size() >= 2 && data.text.size() <= 1000 &&
+          data.status in ['pending', 'approved', 'rejected'];
+      }
+      allow get: if isValidId(commentId) && (
+        resource == null ||
+        resource.data.status == 'approved' ||
+        isAdmin() ||
+        (isVerified() && resource.data.authorUid == request.auth.uid)
+      );
+      allow list: if resource.data.status == 'approved' ||
+        isAdmin() ||
+        (isVerified() && resource.data.authorUid == request.auth.uid);
+      allow create: if isVerified() &&
+        isValidId(commentId) &&
+        isValidComment(request.resource.data) &&
+        request.resource.data.authorUid == request.auth.uid &&
+        request.resource.data.status == 'pending' &&
+        request.resource.data.createdAt == request.time;
+      allow update: if isAdmin() &&
+        isValidId(commentId) &&
+        isValidComment(request.resource.data) &&
+        request.resource.data.authorUid == resource.data.authorUid &&
+        request.resource.data.createdAt == resource.data.createdAt &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(commentId);
+    }
+
+    match /stats/{dateKey} {
+      function isValidDailyStat(data) {
+        return data.keys().hasAll(['date', 'pageViews', 'uniqueVisitors']) &&
+          data.keys().hasOnly(['date', 'pageViews', 'uniqueVisitors', 'articleViews', 'updatedAt']) &&
+          data.date is string && data.date.size() == 10 &&
+          data.pageViews is number && data.pageViews >= 0 &&
+          data.uniqueVisitors is number && data.uniqueVisitors >= 0;
+      }
+      allow get: if isValidId(dateKey) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidId(dateKey) && isValidDailyStat(request.resource.data);
+      allow update: if isAdmin() && isValidId(dateKey) && isValidDailyStat(request.resource.data);
+      allow delete: if isAdmin() && isValidId(dateKey);
+    }
+
+    match /snapshots/{snapshotId} {
+      function isValidSnapshot(data) {
+        return data.keys().hasAll(['type', 'date', 'data']) &&
+          data.keys().hasOnly(['type', 'date', 'data', 'updatedAt']) &&
+          data.type in ['bnr', 'gold'] &&
+          data.date is string && data.date.size() == 10 &&
+          data.data is map;
+      }
+      allow get: if isValidId(snapshotId);
+      allow list: if resource.data.type in ['bnr', 'gold'] || isAdmin();
+      allow create: if isAdmin() && isValidId(snapshotId) && isValidSnapshot(request.resource.data);
+      allow update: if isAdmin() && isValidId(snapshotId) && isValidSnapshot(request.resource.data);
+      allow delete: if isAdmin() && isValidId(snapshotId);
+    }
+
+    match /pushNotifications/{notifId} {
+      function isValidPush(data) {
+        return data.keys().hasAll(['title', 'body', 'url', 'createdAt']) &&
+          data.keys().hasOnly(['title', 'body', 'url', 'imageUrl', 'articleSlug', 'autoTriggered', 'createdAt']) &&
+          data.title is string && data.title.size() >= 2 && data.title.size() <= 160 &&
+          data.body is string && data.body.size() >= 2 && data.body.size() <= 300 &&
+          data.url is string && data.url.size() >= 1 && data.url.size() <= 250 &&
+          (!('imageUrl' in data) || (data.imageUrl is string && data.imageUrl.size() <= 500)) &&
+          (!('articleSlug' in data) || (data.articleSlug is string && data.articleSlug.size() <= 160)) &&
+          (!('autoTriggered' in data) || data.autoTriggered is bool);
+      }
+      allow get: if isValidId(notifId);
+      allow list: if request.query.limit <= 20 || isAdmin();
+      allow create: if isAdmin() && isValidId(notifId) && isValidPush(request.resource.data);
+      allow update: if isAdmin() && isValidId(notifId) && isValidPush(request.resource.data);
+      allow delete: if isAdmin() && isValidId(notifId);
+    }
+  }
+}

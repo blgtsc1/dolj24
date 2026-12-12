@@ -1,0 +1,39 @@
+# Dolj24
+
+> Dolj24 (https://dolj24.com) is a local news portal and civic utility web platform for Craiova and Dolj County, Romania, built with Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, Firebase Firestore/Auth, and Google Gemini AI.
+
+## Live Portal & Machine-Readable Feeds
+- [Dolj24 Homepage](https://dolj24.com/): Main local news feed for Craiova and Dolj County, Romania.
+- [Dynamic Site llms.txt](https://dolj24.com/llms.txt): Live Markdown directory of sections, utilities, and latest published articles.
+- [RSS 2.0 Feed](https://dolj24.com/rss.xml): Latest 50 published news articles with categories and media enclosures.
+- [XML Sitemap](https://dolj24.com/sitemap.xml): Full index of articles, categories, utility pages, and editorial pages.
+- [Google News Sitemap](https://dolj24.com/news-sitemap.xml): Articles published in the last 48 hours (`ro` language).
+- [Robots Policy](https://dolj24.com/robots.txt): Crawl directives for search engines and AI indexers.
+
+## Local Utility Pages
+- [Curs Valutar BNR](https://dolj24.com/curs-valutar): Daily National Bank of Romania exchange rates.
+- [Preț Aur Azi](https://dolj24.com/pret-aur): Gold price per gram in Romania.
+- [Vremea în Craiova](https://dolj24.com/vreme/craiova): 5-day weather forecast for Craiova and Dolj.
+- [Alerte Dolj](https://dolj24.com/alerte-dolj): Weather warnings and local emergency/utility alerts in Dolj County.
+- [Util Dolj](https://dolj24.com/util-dolj): Essential local civic utilities and fuel/service information.
+- [Trimite o Știre](https://dolj24.com/trimite-stire): Citizen journalism submission form ("Fii Reporter").
+
+## Repository Documentation
+- [README.md](README.md): Full project overview, features, architecture, and local setup instructions.
+- [AGENTS.md](AGENTS.md): Technical instructions and invariants for AI coding agents and indexers.
+- [security_spec.md](security_spec.md): Firestore data invariants and adversarial payload specification.
+- [SECURITY.md](SECURITY.md): Security architecture and vulnerability reporting guidelines.
+- [LICENSE](LICENSE): MIT License.
+
+## Core Source Modules
+- [app/layout.tsx](app/layout.tsx): Root Next.js layout, metadata, OpenGraph, RSS discovery, and theme initialization.
+- [app/page.tsx](app/page.tsx): Homepage with `NewsMediaOrganization` and `WebSite` JSON-LD schemas.
+- [app/articol/[slug]/page.tsx](app/articol/[slug]/page.tsx): Article page with `NewsArticle` JSON-LD, AI summary trigger, reactions, video player, and moderated comments.
+- [src/lib/content.ts](src/lib/content.ts): Content loading layer with Firestore mirror and fallback data.
+- [src/lib/adminAuth.ts](src/lib/adminAuth.ts): Server-side Firebase ID token + Firestore `/admins` verification for protected API routes.
+- [src/lib/externalData.ts](src/lib/externalData.ts): External data fetchers for BNR rates, gold, weather, alerts, fuel, and sport.
+- [firestore.rules](firestore.rules): Strict default-deny Firestore security rules.
+
+## Optional
+- [CONTRIBUTING.md](CONTRIBUTING.md): Guidelines for contributing to Dolj24.
+- [.env.example](.env.example): Complete list of environment variables required for local or production deployment.

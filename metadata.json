@@ -1,0 +1,6 @@
+{
+  "name": "Dolj Știri",
+  "description": "Portal de știri locale pentru județul Dolj și Craiova: știri de ultimă oră, vremea în Craiova, curs valutar BNR, prețul aurului, sport și rezumate AI.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

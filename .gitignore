@@ -1,0 +1,52 @@
+# Dependențe, build și cache-uri
+node_modules/
+.next/
+out/
+.cache/
+*.tsbuildinfo
+bun.lock
+
+# Artefacte interne AI Studio
+.aistudio/
+public/assets/aistudio/
+
+# Secrete și chei (OBLIGATORIU ignorate)
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+*service-account*.json
+firebase-applet-config.json
+
+# Loguri, arhive, fișiere temporare și backup
+logs/
+*.log
+*.bak
+*.bak-*
+*.tmp
+*.zip
+*.tar.gz
+.DS_Store
+Thumbs.db
+
+# Date runtime, cache-uri și informații cu caracter personal (GDPR)
+data/firestore-mirror.json
+data/ip-geo-cache.json
+data/analytics-real.json
+data/contact-messages.json
+data/fb-posted.json
+data/alerts-cache.json
+data/craiova-center-cache.json
+data/fuel-cache.json
+data/morning-briefing.json
+data/poll.json
+data/reactions.json
+data/article-videos.json
+data/indexnow-key.txt
+data/news-images/
+
+# Scripturi private de agregare RSS (excluse din repo-ul public)
+scripts/auto-news.mjs
+scripts/auto-news.mjs.with-fb
+scripts/posted-urls.json
