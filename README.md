@@ -18,6 +18,7 @@
 | Resursă | URL / Fișier | Descriere |
 | :--- | :--- | :--- |
 | Portal Live | [https://dolj24.com](https://dolj24.com) | Ediția publică Dolj24 |
+| Hugging Face Org | [https://huggingface.co/dolj24](https://huggingface.co/dolj24) | Organizația oficială Dolj24 pe Hugging Face |
 | Ghid LLM (site) | [`https://dolj24.com/llms.txt`](https://dolj24.com/llms.txt) | Index dinamic în format `llms.txt` pentru motoare AI |
 | Ghid LLM (repo) | [`./llms.txt`](./llms.txt) | Hartă structurată a codului și capabilităților pentru AI |
 | Ghid Agenți AI | [`./AGENTS.md`](./AGENTS.md) | Convenții, comenzi și reguli pentru agenți de codare AI |

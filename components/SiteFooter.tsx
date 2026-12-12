@@ -158,6 +158,16 @@ export function SiteFooter({ settings, categories, footerNav }: SiteFooterProps)
                   GitHub Dolj24 (Open Source)
                 </a>
               </li>
+              <li>
+                <a
+                  href="https://huggingface.co/dolj24"
+                  target="_blank"
+                  rel="me noopener noreferrer"
+                  className="hover:text-[var(--accent)] transition-colors"
+                >
+                  Hugging Face Dolj24
+                </a>
+              </li>
             </ul>
           </div>
         </div>

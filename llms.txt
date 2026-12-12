@@ -4,6 +4,7 @@
 
 ## Live Portal & Machine-Readable Feeds
 - [Dolj24 Homepage](https://dolj24.com/): Main local news feed for Craiova and Dolj County, Romania.
+- [Hugging Face Organization](https://huggingface.co/dolj24): Official Dolj24 community organization on Hugging Face.
 - [Dynamic Site llms.txt](https://dolj24.com/llms.txt): Live Markdown directory of sections, utilities, and latest published articles.
 - [RSS 2.0 Feed](https://dolj24.com/rss.xml): Latest 50 published news articles with categories and media enclosures.
 - [XML Sitemap](https://dolj24.com/sitemap.xml): Full index of articles, categories, utility pages, and editorial pages.
