@@ -109,7 +109,7 @@ export function FollowUsWidget() {
       {/* Facebook + WhatsApp */}
       <div className="grid grid-cols-2 gap-2.5">
         <a
-          href="https://web.facebook.com/profile.php?id=61594519910351&locale=ro_RO"
+          href="https://web.facebook.com/profile.php?id=61597470661104&locale=ro_RO"
           target="_blank"
           rel="noopener noreferrer"
           className="inline-flex items-center justify-center gap-2 px-3 py-2.5 text-xs font-semibold bg-[#1877F2] text-white hover:opacity-90 transition-opacity"

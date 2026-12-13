@@ -87,7 +87,7 @@ export default async function HomePage() {
         .map((u) => String(u || '').trim())
         .filter((u) => u && !/^https?:\/\/(www\.)?(facebook|instagram|youtube)\.com\/?$/i.test(u));
       const base =
-        cleaned.length > 0 ? cleaned : ['https://www.facebook.com/profile.php?id=61594519910351'];
+        cleaned.length > 0 ? cleaned : ['https://web.facebook.com/profile.php?id=61597470661104&locale=ro_RO'];
       return [
         ...new Set([
           ...base,

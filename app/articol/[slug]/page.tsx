@@ -194,7 +194,7 @@ export default async function ArticlePage({
       name: authorName,
       url: `${baseUrl}/autor/enache-silviu`,
       sameAs: [
-        'https://web.facebook.com/profile.php?id=61594519910351&locale=ro_RO',
+        'https://web.facebook.com/profile.php?id=61597470661104&locale=ro_RO',
         'https://github.com/blgtsc1/dolj24',
         'https://huggingface.co/dolj24',
       ],

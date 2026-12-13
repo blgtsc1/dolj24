@@ -143,7 +143,7 @@ export const DEMO_SETTINGS: SiteSettingsRecord = {
   pushEnabled: true,
   pushAutoOnPublish: true,
   contactEmail: 'redactia@dolj24.com',
-  socialFacebook: 'https://www.facebook.com/profile.php?id=61594519910351',
+  socialFacebook: 'https://web.facebook.com/profile.php?id=61597470661104&locale=ro_RO',
   socialInstagram: '',
   socialYoutube: '',
   googleSiteVerification: '',

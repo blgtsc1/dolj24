@@ -9,7 +9,7 @@ import {
 import { SiteHeader } from './SiteHeader';
 import { SiteFooter } from './SiteFooter';
 import { PublicVisitsBar } from './PublicVisitsBar';
-import { SubscriptionPopup } from './SubscriptionPopup';
+import { FacebookFollowPopup } from './FacebookFollowPopup';
 import { PageTransition } from './PageTransition';
 
 export async function SiteShell({ children }: { children: ReactNode }) {
@@ -77,7 +77,10 @@ export async function SiteShell({ children }: { children: ReactNode }) {
       </main>
       <PublicVisitsBar />
       <SiteFooter settings={settings} categories={categories} footerNav={footerNavWithContact} />
-      <SubscriptionPopup settings={settings} />
+      <FacebookFollowPopup
+        facebookUrl={settings.socialFacebook}
+        delaySeconds={settings.popupDelaySeconds || 4}
+      />
       {/* PushRealtimeListener dezactivat */}
     </div>
   );

@@ -7,7 +7,7 @@ export const AUTHOR_PROFILE = {
   name: 'Enache Silviu',
   role: 'Fondator & Editor Dolj24.com',
   bio: 'Public știri locale din Craiova și județul Dolj, actualități naționale și noutăți din sport (Universitatea Craiova, UEFA Conference League și Champions League).',
-  facebookUrl: 'https://web.facebook.com/profile.php?id=61594519910351&locale=ro_RO',
+  facebookUrl: 'https://web.facebook.com/profile.php?id=61597470661104&locale=ro_RO',
   whatsappUrl: 'https://wa.me/40746959584',
   phoneDisplay: '0746 959 584',
 };

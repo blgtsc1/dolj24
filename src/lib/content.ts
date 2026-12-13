@@ -81,7 +81,15 @@ export async function getTickerMessages(): Promise<TickerMessageRecord[]> {
 
 export async function getSiteSettings(): Promise<SiteSettingsRecord> {
   const mirror = await ensureMirrorLoaded();
-  return mirror?.settings ?? DEMO_SETTINGS;
+  const base = mirror?.settings ?? DEMO_SETTINGS;
+  const socialFacebook =
+    !base.socialFacebook || base.socialFacebook.includes('61594519910351')
+      ? DEMO_SETTINGS.socialFacebook
+      : base.socialFacebook;
+  return {
+    ...base,
+    socialFacebook,
+  };
 }
 
 export function getFierbinteArticles(articles: ArticleRecord[]): ArticleRecord[] {
