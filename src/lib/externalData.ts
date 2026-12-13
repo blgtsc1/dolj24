@@ -9,6 +9,7 @@ import {
 } from '@/src/data/mock';
 import { collection, getDocs, limit, orderBy, query, where } from 'firebase/firestore';
 import { db } from './firebase';
+import { getCraiovaMatchCenter } from './craiovaMatchCenter';
 
 const WEATHER_TTL_MS = 15 * 60 * 1000; // 15 minutes
 const GOLD_TTL_MS = 15 * 60 * 1000; // 15 minutes
@@ -1126,13 +1127,27 @@ export async function getUniversitateaCraiovaLive(): Promise<CraiovaLivePayload>
 }
 
 export async function getSportData(): Promise<SportPayload> {
-  const [matches, standings] = await Promise.all([
+  const [matches, center, fallbackStandings] = await Promise.all([
     mockSportsService.getMatches(),
+    getCraiovaMatchCenter().catch(() => null),
     mockSportsService.getLiga1Standings(),
   ]);
+
+  const unifiedStandings: LeagueStandingRow[] =
+    center && Array.isArray(center.standings) && center.standings.length > 0
+      ? center.standings.slice(0, 6).map((row) => ({
+          pos: row.pos,
+          team: row.team,
+          played: row.played,
+          points: row.points,
+          goalDiff: row.gd,
+          isCraiova: row.isCraiova,
+        }))
+      : fallbackStandings;
+
   return {
     matches,
-    standings,
-    updatedAtHHMM: formatBucharestHHMM(new Date()),
+    standings: unifiedStandings,
+    updatedAtHHMM: center?.updatedAtHHMM || formatBucharestHHMM(new Date()),
   };
 }

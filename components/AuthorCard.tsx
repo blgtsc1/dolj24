@@ -18,7 +18,7 @@ export function AuthorCard() {
       aria-label="Despre autor"
       className="mt-8 p-5 border border-[var(--border-hairline)] bg-[var(--bg-surface)] flex flex-col sm:flex-row items-start sm:items-center gap-4"
     >
-      <Link href="/contact" className="shrink-0">
+      <Link href="/autor/enache-silviu" className="shrink-0">
         <AuthorAvatar size="md" />
       </Link>
       <div className="flex-1 min-w-0">
@@ -26,7 +26,7 @@ export function AuthorCard() {
           Publicat de
         </p>
         <h3 className="font-editorial text-lg font-bold text-[var(--text-primary)]">
-          <Link href="/contact" className="hover:text-[var(--accent)] transition-colors">
+          <Link href="/autor/enache-silviu" className="hover:text-[var(--accent)] transition-colors">
             {AUTHOR_PROFILE.name}
           </Link>
         </h3>

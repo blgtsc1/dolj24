@@ -192,8 +192,12 @@ export default async function ArticlePage({
     author: {
       '@type': 'Person',
       name: authorName,
-      url: `${baseUrl}/contact`,
-      sameAs: ['https://web.facebook.com/profile.php?id=61594519910351&locale=ro_RO'],
+      url: `${baseUrl}/autor/enache-silviu`,
+      sameAs: [
+        'https://web.facebook.com/profile.php?id=61594519910351&locale=ro_RO',
+        'https://github.com/blgtsc1/dolj24',
+        'https://huggingface.co/dolj24',
+      ],
     },
     publisher: {
       '@type': 'Organization',
@@ -288,7 +292,7 @@ export default async function ArticlePage({
               <span>
                 De{' '}
                 <Link
-                  href="/contact"
+                  href="/autor/enache-silviu"
                   className="font-bold text-[var(--text-primary)] hover:text-[var(--accent)] underline-offset-2 hover:underline"
                 >
                   {authorName}

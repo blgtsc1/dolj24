@@ -26,6 +26,7 @@ This document provides concise architectural context, commands, and invariants f
      - `/api/ai/import-url` (`POST`)
      - `/api/cache/clear` (`POST`)
      - `/api/mirror/sync` (`GET`, `POST`)
+     - `/api/indexnow` (`POST`)
    - Client admin components MUST call protected routes through `adminFetch()` (`src/lib/adminFetch.ts`), which attaches the current Firebase user's ID token as `Authorization: Bearer <token>`.
 3. **Public AI Endpoint Protection:** `/api/ai/summary` is public for readers and enforces per-IP rate limiting + payload size limits.
 4. **Firestore Security (`firestore.rules` & `security_spec.md`):**
@@ -33,7 +34,7 @@ This document provides concise architectural context, commands, and invariants f
    - Admins are verified users (`email_verified == true`) present in `/admins/{email}` or `/admins/{uid}`. Never hardcode personal admin emails in tracked source files.
    - Always run `npx eslint firestore.rules` after modifying `firestore.rules`.
 5. **SEO & AI Indexing Endpoints:**
-   - `/robots.txt`, `/sitemap.xml`, `/news-sitemap.xml`, `/rss.xml`, `/llms.txt`
-   - JSON-LD schemas are rendered on homepage (`NewsMediaOrganization`, `WebSite`), articles (`NewsArticle`, `BreadcrumbList`), categories, and utility pages.
+   - `/robots.txt`, `/sitemap.xml`, `/news-sitemap.xml`, `/rss.xml`, `/llms.txt`, `/autor/[slug]`
+   - JSON-LD schemas are rendered on homepage (`NewsMediaOrganization`, `WebSite`), articles (`NewsArticle`, `BreadcrumbList`), author pages (`ProfilePage`, `Person`), categories, and utility pages.
 6. **HTML Sanitization:** Any editorial HTML rendered with `dangerouslySetInnerHTML` MUST pass through `sanitizeEditorialHtml()` (`src/lib/slugify.ts`).
 7. **GDPR & Git Hygiene:** Never commit `.env*`, visitor IP caches (`data/ip-geo-cache.json`), visit logs (`data/analytics-real.json`), contact messages (`data/contact-messages.json`), or uploaded runtime images (`data/news-images/`).

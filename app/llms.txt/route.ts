@@ -47,6 +47,7 @@ export async function GET() {
     `- [Alerte Dolj](${baseUrl}/alerte-dolj): Avertizări meteo, trafic și întreruperi în județul Dolj`,
     `- [Util Dolj](${baseUrl}/util-dolj): Informații civice utile și carburanți`,
     `- [Fii Reporter](${baseUrl}/trimite-stire): Trimite o știre sau o fotografie către redacție`,
+    `- [Autor — Enache Silviu](${baseUrl}/autor/enache-silviu): Profil editorial și articolele publicate pe ${siteName}`,
     `- [Contact](${baseUrl}/contact): Date de contact ale redacției ${siteName}`,
     '',
   ];

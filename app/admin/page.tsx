@@ -818,6 +818,11 @@ export default function AdminPage() {
           }),
         }).catch(() => {});
         adminFetch('/api/cache/clear', { method: 'POST' }).catch(() => {});
+        adminFetch('/api/indexnow', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ slug: payload.slug }),
+        }).catch(() => {});
       }
       if (editingArticle.videoUrl !== undefined) {
         const cleanVideoUrl = editingArticle.videoUrl.trim();
@@ -970,6 +975,11 @@ export default function AdminPage() {
           }),
         }).catch(() => {});
         adminFetch('/api/cache/clear', { method: 'POST' }).catch(() => {});
+        adminFetch('/api/indexnow', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ slug: payload.slug }),
+        }).catch(() => {});
         if (data.videoUrl) {
           await adminFetch('/api/videos', {
             method: 'POST',

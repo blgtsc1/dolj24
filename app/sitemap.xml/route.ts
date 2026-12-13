@@ -69,6 +69,12 @@ export async function GET() {
       changefreq: 'hourly',
       priority: '0.9',
     },
+    {
+      loc: `${baseUrl}/autor/enache-silviu`,
+      lastmod: articles[0]?.publishedAt,
+      changefreq: 'daily',
+      priority: '0.7',
+    },
   ];
 
   for (const cat of categories) {
