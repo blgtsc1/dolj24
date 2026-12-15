@@ -743,6 +743,22 @@ export default function AdminPage() {
       }
 
       await setDoc(doc(db, 'pushNotifications', `push_${Date.now()}`), pushPayload);
+
+      try {
+        await adminFetch('/api/push/send', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            title: cleanTitle,
+            body: cleanBody,
+            url: cleanUrl,
+            imageUrl: pushPayload.imageUrl,
+          }),
+        });
+      } catch {
+        // Non-blocking: Firestore push history already recorded
+      }
+
       return true;
     },
     []

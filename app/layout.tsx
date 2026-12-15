@@ -115,9 +115,15 @@ export default async function RootLayout({
 }>) {
   const settings = await getSiteSettings();
   const ga4Id = settings.ga4MeasurementId || '';
+  const pushEnabled = settings.pushEnabled !== false;
+  const oneSignalAppId = (
+    process.env.NEXT_PUBLIC_ONESIGNAL_APP_ID ||
+    '294b0077-d0c5-4fe0-8d31-63ad144644ab'
+  ).trim();
 
   const initialTheme = 'urban' as const;
   const themeInitScript = `(function(){try{var t=localStorage.getItem('dolj24_theme_v2');if(t==='urban'||t==='intunecata'||t==='oceanica'||t==='naturala'||t==='aurie'){document.documentElement.dataset.theme=t;}}catch(e){}})();`;
+  const oneSignalInitScript = `window.OneSignalDeferred=window.OneSignalDeferred||[];OneSignalDeferred.push(async function(OneSignal){if(window.__dolj24OneSignalInit)return;window.__dolj24OneSignalInit=true;try{await OneSignal.init({appId:${JSON.stringify(oneSignalAppId)},allowLocalhostAsSecureOrigin:true});}catch(e){console.warn('[OneSignal]',e);}});`;
 
   return (
     <html
@@ -131,6 +137,17 @@ export default async function RootLayout({
         <Script id="dolj-theme-init" strategy="beforeInteractive">
           {themeInitScript}
         </Script>
+        {pushEnabled && oneSignalAppId && (
+          <>
+            <Script
+              src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js"
+              strategy="afterInteractive"
+            />
+            <Script id="dolj-onesignal-init" strategy="afterInteractive">
+              {oneSignalInitScript}
+            </Script>
+          </>
+        )}
         <AppProviders
           defaultTheme={initialTheme}
           ga4MeasurementId={ga4Id}

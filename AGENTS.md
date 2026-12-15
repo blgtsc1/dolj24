@@ -27,6 +27,7 @@ This document provides concise architectural context, commands, and invariants f
      - `/api/cache/clear` (`POST`)
      - `/api/mirror/sync` (`GET`, `POST`)
      - `/api/indexnow` (`POST`)
+     - `/api/push/send` (`POST`)
    - Client admin components MUST call protected routes through `adminFetch()` (`src/lib/adminFetch.ts`), which attaches the current Firebase user's ID token as `Authorization: Bearer <token>`.
 3. **Public AI Endpoint Protection:** `/api/ai/summary` is public for readers and enforces per-IP rate limiting + payload size limits.
 4. **Firestore Security (`firestore.rules` & `security_spec.md`):**
