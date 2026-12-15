@@ -49,7 +49,10 @@ export function getSiteUrl(overrideBaseUrl?: string): string {
 export function buildCanonicalUrl(pathname: string, overrideBaseUrl?: string): string {
   const base = getSiteUrl(overrideBaseUrl);
   const cleanPath = pathname.startsWith('/') ? pathname : `/${pathname}`;
-  const withoutTrailing = cleanPath === '/' ? '' : cleanPath.replace(/\/+$/, '');
+  if (cleanPath === '/') {
+    return `${base}/`;
+  }
+  const withoutTrailing = cleanPath.replace(/\/+$/, '');
   return `${base}${withoutTrailing}`;
 }
 
@@ -74,15 +77,48 @@ export function buildMetaDescription(
     .replace(/\s+/g, ' ')
     .trim();
 
-  if (source.length >= 150 && source.length <= 160) {
+  if (source.length >= 110 && source.length <= 160) {
     return source;
   }
+
   if (source.length > 160) {
-    return `${source.slice(0, 157).replace(/\s+\S*$/, '').trim()}...`;
+    const cut = source.slice(0, 160);
+    const lastSentenceEnd = Math.max(
+      cut.lastIndexOf('. '),
+      cut.lastIndexOf('! '),
+      cut.lastIndexOf('? ')
+    );
+    if (lastSentenceEnd >= 105) {
+      return cut.slice(0, lastSentenceEnd + 1).trim();
+    }
+    return `${source.slice(0, 158).replace(/\s+\S*$/, '').replace(/[,;:\-–]+$/, '').trim()}…`;
   }
-  const padded = `${source} Citește detalii, context local și informații verificate pe Dolj24.`;
-  if (padded.length <= 160) return padded;
-  return `${padded.slice(0, 157).replace(/\s+\S*$/, '').trim()}...`;
+
+  const normalized = /[.!?]$/.test(source) ? source : `${source}.`;
+  const mediumSuffix = ' Detalii și context local pe Dolj24.';
+  const shortSuffix = ' Detalii pe Dolj24.';
+  if (normalized.length + mediumSuffix.length <= 160) {
+    return `${normalized}${mediumSuffix}`;
+  }
+  if (normalized.length + shortSuffix.length <= 160) {
+    return `${normalized}${shortSuffix}`;
+  }
+  return source;
+}
+
+export function normalizeAuthorName(raw?: string | null): string {
+  const trimmed = String(raw || '').trim();
+  if (!trimmed || /^(silviu|silviu enache|enache silviu)$/i.test(trimmed)) {
+    return 'Enache Silviu';
+  }
+  return trimmed;
+}
+
+export function withNewsImageWidth(url: string | undefined | null, width: 480 | 800 | 1200): string {
+  const safe = (url || '/media/dolj-craiova-center.jpg').trim();
+  if (!safe.startsWith('/api/news-image/')) return safe;
+  if (width >= 1200) return safe;
+  return safe.includes('?') ? `${safe}&w=${width}` : `${safe}?w=${width}`;
 }
 
 export function estimateReadingTimeMinutes(text: string): number {

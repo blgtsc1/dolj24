@@ -20,9 +20,19 @@ import {
   getDocFromServer,
   type Firestore,
 } from 'firebase/firestore';
-import { firebaseConfig } from './firebaseConfig';
+import { firebaseConfig, isFirebaseConfigured } from './firebaseConfig';
 
-const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
+const app = getApps().length
+  ? getApp()
+  : initializeApp(
+      isFirebaseConfigured
+        ? firebaseConfig
+        : {
+            ...firebaseConfig,
+            apiKey: firebaseConfig.apiKey || 'build-placeholder',
+            projectId: firebaseConfig.projectId || 'dolj24-build-placeholder',
+          }
+    );
 
 function createFirestore(): Firestore {
   try {
@@ -38,7 +48,14 @@ function createFirestore(): Firestore {
 
 function createAuth(): Auth {
   if (typeof window === 'undefined') {
-    return getAuth(app);
+    if (!firebaseConfig.apiKey) {
+      return { currentUser: null } as unknown as Auth;
+    }
+    try {
+      return getAuth(app);
+    } catch {
+      return { currentUser: null } as unknown as Auth;
+    }
   }
   try {
     return initializeAuth(app, {
@@ -94,13 +111,13 @@ export function handleFirestoreError(
   const errInfo: FirestoreErrorInfo = {
     error: error instanceof Error ? error.message : String(error),
     authInfo: {
-      userId: auth.currentUser?.uid,
-      email: auth.currentUser?.email,
-      emailVerified: auth.currentUser?.emailVerified,
-      isAnonymous: auth.currentUser?.isAnonymous,
-      tenantId: auth.currentUser?.tenantId,
+      userId: auth?.currentUser?.uid,
+      email: auth?.currentUser?.email,
+      emailVerified: auth?.currentUser?.emailVerified,
+      isAnonymous: auth?.currentUser?.isAnonymous,
+      tenantId: auth?.currentUser?.tenantId,
       providerInfo:
-        auth.currentUser?.providerData?.map((provider) => ({
+        auth?.currentUser?.providerData?.map((provider) => ({
           providerId: provider.providerId,
           email: provider.email,
         })) || [],

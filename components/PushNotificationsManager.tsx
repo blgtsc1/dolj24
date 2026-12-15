@@ -4,14 +4,6 @@ import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { Bell, BellOff, BellRing, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
-import {
-  collection,
-  limit,
-  onSnapshot,
-  orderBy,
-  query,
-} from 'firebase/firestore';
-import { db } from '@/src/lib/firebase';
 
 const PUSH_OPT_IN_KEY = 'dolj_stiri_push_opted_in';
 const PUSH_LAST_ID_KEY = 'dolj_stiri_push_last_id';

@@ -23,3 +23,7 @@ export const firebaseConfig: FirebaseClientConfig = {
   ).trim(),
   measurementId: (process.env.NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID || '').trim(),
 };
+
+export const isFirebaseConfigured = Boolean(
+  firebaseConfig.projectId && firebaseConfig.apiKey
+);

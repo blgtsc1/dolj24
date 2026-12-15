@@ -1,9 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { doc, serverTimestamp, setDoc } from 'firebase/firestore';
 import { LogIn, MessageSquare, Send } from 'lucide-react';
-import { db, handleFirestoreError, OperationType } from '@/src/lib/firebase';
 import { containsProfanity, formatRomanianDate } from '@/src/lib/slugify';
 import { useAuth } from './ThemeAndProviders';
 
@@ -110,6 +108,10 @@ export function CommentsSection({
     setSubmitting(true);
     const commentId = `c_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
     try {
+      const [{ doc, serverTimestamp, setDoc }, { db }] = await Promise.all([
+        import('firebase/firestore'),
+        import('@/src/lib/firebase'),
+      ]);
       await setDoc(doc(db, 'comments', commentId), {
         articleId,
         articleSlug,
@@ -143,6 +145,7 @@ export function CommentsSection({
       ]);
     } catch (err) {
       try {
+        const { handleFirestoreError, OperationType } = await import('@/src/lib/firebase');
         handleFirestoreError(err, OperationType.CREATE, `comments/${commentId}`);
       } catch {
         setError('Nu am putut salva comentariul. Verifică autentificarea și încearcă din nou.');

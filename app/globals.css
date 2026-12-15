@@ -15,13 +15,13 @@
   --border-muted: #d8cfc0;
   --text-primary: #1b1815;
   --text-secondary: #413b34;
-  --text-muted: #6e655b;
-  --accent: #c93b3b;
-  --accent-hover: #ad2e2e;
+  --text-muted: #574f47;
+  --accent: #ad2525;
+  --accent-hover: #8f1d1d;
   --accent-contrast: #fcfbf7;
-  --danger: #c62828;
-  --success: #1b7a43;
-  --warning: #a65c0a;
+  --danger: #b51f1f;
+  --success: #146334;
+  --warning: #8f4d08;
   --numeral-ghost: #dfd7c9;
   --stripe-line: rgba(35, 31, 27, 0.2);
   color-scheme: light;
@@ -127,14 +127,14 @@ body {
 
 /* Urban Observer Typography Helpers */
 .font-masthead {
-  font-family: 'Big Shoulders Inline', 'Big Shoulders', Impact, sans-serif;
+  font-family: var(--font-masthead), var(--font-display), Impact, sans-serif;
   letter-spacing: -0.02em;
   text-transform: uppercase;
 }
 
 .font-display,
 .font-editorial {
-  font-family: 'Big Shoulders', var(--font-serif), Georgia, sans-serif;
+  font-family: var(--font-display), var(--font-serif), Georgia, sans-serif;
   letter-spacing: -0.01em;
 }
 
@@ -166,15 +166,18 @@ body {
 
 /* Signature Urban Observer Bracketed Category Tag: | CATEGORIE | */
 .uo-cat-tag {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
   color: var(--accent);
-  font-family: 'Big Shoulders', var(--font-sans), sans-serif;
+  font-family: var(--font-display), var(--font-sans), sans-serif;
   font-weight: 800;
   font-size: 0.78rem;
-  line-height: 1.1;
+  line-height: 1.2;
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  padding: 1px 6px;
+  padding: 4px 8px;
+  margin-bottom: 4px;
   border-left: 2px solid var(--accent);
   border-right: 2px solid var(--accent);
 }
@@ -211,7 +214,7 @@ body {
   border: 1px solid var(--border-hairline);
   box-shadow: 0 3px 0 var(--border-hairline);
   padding: 0.25rem 1.25rem;
-  font-family: 'Big Shoulders', sans-serif;
+  font-family: var(--font-display), sans-serif;
   font-style: italic;
   font-weight: 800;
   font-size: 1.45rem;
@@ -261,7 +264,7 @@ body {
 }
 
 .article-prose h2 {
-  font-family: 'Big Shoulders', var(--font-serif), sans-serif;
+  font-family: var(--font-display), var(--font-serif), sans-serif;
   color: var(--text-primary);
   font-size: 1.75rem;
   font-weight: 800;
@@ -272,7 +275,7 @@ body {
 }
 
 .article-prose h3 {
-  font-family: 'Big Shoulders', var(--font-serif), sans-serif;
+  font-family: var(--font-display), var(--font-serif), sans-serif;
   color: var(--text-primary);
   font-size: 1.4rem;
   font-weight: 700;

@@ -9,6 +9,7 @@ import {
 } from '@/src/data/mock';
 import { collection, getDocs, limit, orderBy, query, where } from 'firebase/firestore';
 import { db } from './firebase';
+import { isFirebaseConfigured } from './firebaseConfig';
 import { getCraiovaMatchCenter } from './craiovaMatchCenter';
 
 const WEATHER_TTL_MS = 15 * 60 * 1000; // 15 minutes
@@ -329,6 +330,9 @@ const snapshotsCache =
   (snapshotCacheGlobal.__dolj24SnapshotsCache = {});
 
 async function fetchFirestoreSnapshots<T>(type: 'bnr' | 'gold'): Promise<T[]> {
+  if (!isFirebaseConfigured) {
+    return [];
+  }
   const now = Date.now();
   const cached = snapshotsCache[type];
   if (cached && cached.expiresAt > now) {

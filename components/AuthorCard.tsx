@@ -46,7 +46,7 @@ export function AuthorCard() {
             href={AUTHOR_PROFILE.facebookUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-[#1877F2] text-white hover:opacity-90 transition-opacity"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-[#145DBF] text-white hover:opacity-90 transition-opacity"
           >
             <ExternalLink className="w-3.5 h-3.5" />
             <span>Facebook</span>
@@ -55,7 +55,7 @@ export function AuthorCard() {
             href={AUTHOR_PROFILE.whatsappUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-[#25D366] text-white hover:opacity-90 transition-opacity"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-[#107A3F] text-white hover:opacity-90 transition-opacity"
           >
             <MessageCircle className="w-3.5 h-3.5" />
             <span>WhatsApp {AUTHOR_PROFILE.phoneDisplay}</span>

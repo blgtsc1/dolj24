@@ -18,6 +18,7 @@ import {
   formatRomanianDate,
   getCanonicalBaseUrl,
   slugifyRomanian,
+  withNewsImageWidth,
 } from '@/src/lib/slugify';
 
 export const dynamic = 'force-dynamic';
@@ -103,6 +104,7 @@ export default async function AuthorPage({
       image: `${baseUrl}/api/author-photo`,
       worksFor: {
         '@type': 'NewsMediaOrganization',
+        '@id': `${baseUrl}/#organization`,
         name: settings.siteName || 'Dolj24',
         url: `${baseUrl}/`,
       },
@@ -176,7 +178,7 @@ export default async function AuthorPage({
                   href={AUTHOR_PROFILE.facebookUrl}
                   target="_blank"
                   rel="me noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold bg-[#1877F2] text-white hover:opacity-90 transition-opacity"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold bg-[#145DBF] text-white hover:opacity-90 transition-opacity"
                 >
                   <ExternalLink className="w-3.5 h-3.5" /> Facebook
                 </a>
@@ -184,7 +186,7 @@ export default async function AuthorPage({
                   href={AUTHOR_PROFILE.whatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold bg-[#25D366] text-white hover:opacity-90 transition-opacity"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold bg-[#107A3F] text-white hover:opacity-90 transition-opacity"
                 >
                   <MessageCircle className="w-3.5 h-3.5" /> WhatsApp {AUTHOR_PROFILE.phoneDisplay}
                 </a>
@@ -216,7 +218,7 @@ export default async function AuthorPage({
                     className="sm:w-44 aspect-[16/10] shrink-0 overflow-hidden bg-[var(--bg-subtle)] border border-[var(--border-muted)]"
                   >
                     <Image
-                      src={art.coverImageUrl || '/media/dolj-craiova-center.jpg'}
+                      src={withNewsImageWidth(art.coverImageUrl, 480)}
                       alt={art.coverImageAlt || art.title}
                       width={400}
                       height={250}

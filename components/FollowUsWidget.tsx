@@ -112,7 +112,7 @@ export function FollowUsWidget() {
           href="https://web.facebook.com/profile.php?id=61597470661104&locale=ro_RO"
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center justify-center gap-2 px-3 py-2.5 text-xs font-semibold bg-[#1877F2] text-white hover:opacity-90 transition-opacity"
+          className="inline-flex items-center justify-center gap-2 px-3 py-2.5 text-xs font-semibold bg-[#145DBF] text-white hover:opacity-90 transition-opacity"
         >
           <FacebookIcon />
           <span>Facebook</span>
@@ -122,7 +122,7 @@ export function FollowUsWidget() {
           href="https://wa.me/40746959584"
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center justify-center gap-2 px-3 py-2.5 text-xs font-semibold bg-[#25D366] text-white hover:opacity-90 transition-opacity"
+          className="inline-flex items-center justify-center gap-2 px-3 py-2.5 text-xs font-semibold bg-[#107A3F] text-white hover:opacity-90 transition-opacity"
         >
           <MessageCircle className="w-4 h-4 shrink-0" />
           <span>WhatsApp</span>

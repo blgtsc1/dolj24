@@ -41,26 +41,26 @@ export function SiteFooter({ settings, categories, footerNav }: SiteFooterProps)
               ))}
             </ul>
             {/* Row 2: Editorial, Feeds & Entity Links */}
-            <ul className="flex flex-wrap items-center gap-x-4 gap-y-1.5 pt-3 text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+            <ul className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-3 text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
               {footerNav.map((item) => (
                 <li key={item.id}>
-                  <Link href={item.href} className="hover:text-[var(--accent)] transition-colors">
+                  <Link href={item.href} className="inline-block py-1.5 hover:text-[var(--accent)] transition-colors">
                     {item.label}
                   </Link>
                 </li>
               ))}
               <li>
-                <a href="/sitemap.xml" className="hover:text-[var(--accent)] transition-colors">
+                <a href="/sitemap.xml" className="inline-block py-1.5 hover:text-[var(--accent)] transition-colors">
                   Sitemap
                 </a>
               </li>
               <li>
-                <a href="/news-sitemap.xml" className="hover:text-[var(--accent)] transition-colors">
+                <a href="/news-sitemap.xml" className="inline-block py-1.5 hover:text-[var(--accent)] transition-colors">
                   Google News
                 </a>
               </li>
               <li>
-                <a href="/llms.txt" className="hover:text-[var(--accent)] transition-colors">
+                <a href="/llms.txt" className="inline-block py-1.5 hover:text-[var(--accent)] transition-colors">
                   llms.txt
                 </a>
               </li>
@@ -69,7 +69,7 @@ export function SiteFooter({ settings, categories, footerNav }: SiteFooterProps)
                   href="https://github.com/blgtsc1/dolj24"
                   target="_blank"
                   rel="me noopener noreferrer"
-                  className="hover:text-[var(--accent)] transition-colors"
+                  className="inline-block py-1.5 hover:text-[var(--accent)] transition-colors"
                 >
                   GitHub
                 </a>
@@ -79,7 +79,7 @@ export function SiteFooter({ settings, categories, footerNav }: SiteFooterProps)
                   href="https://huggingface.co/dolj24"
                   target="_blank"
                   rel="me noopener noreferrer"
-                  className="hover:text-[var(--accent)] transition-colors"
+                  className="inline-block py-1.5 hover:text-[var(--accent)] transition-colors"
                 >
                   Hugging Face
                 </a>
@@ -256,12 +256,13 @@ export function SiteFooter({ settings, categories, footerNav }: SiteFooterProps)
               </li>
             </ul>
             <div className="pt-2">
-              <Link
+              <a
                 href="/admin"
+                rel="nofollow"
                 className="inline-block px-4 py-2 border-2 border-[var(--border-hairline)] font-display text-xs font-extrabold uppercase tracking-widest text-[var(--text-primary)] hover:bg-[var(--text-primary)] hover:text-[var(--bg-canvas)] transition-colors"
               >
                 Panou Administrare
-              </Link>
+              </a>
             </div>
           </div>
         </div>
@@ -271,14 +272,17 @@ export function SiteFooter({ settings, categories, footerNav }: SiteFooterProps)
           <p className="text-center sm:text-left">
             © {year} <strong className="text-[var(--text-primary)]">{settings.siteName}</strong>. Jurnalism local independent pentru Craiova și județul Dolj.
           </p>
-          <div className="flex items-center gap-4 font-semibold">
-            <Link href="/pagina/politica-de-confidentialitate" className="hover:text-[var(--accent)]">
+          <div className="flex flex-wrap items-center gap-4 font-semibold">
+            <Link href="/pagina/politica-de-corecturi" className="inline-block py-1.5 hover:text-[var(--accent)]">
+              Politica de corecturi
+            </Link>
+            <Link href="/pagina/politica-de-confidentialitate" className="inline-block py-1.5 hover:text-[var(--accent)]">
               Confidențialitate
             </Link>
-            <Link href="/contact" className="hover:text-[var(--accent)]">
+            <Link href="/contact" className="inline-block py-1.5 hover:text-[var(--accent)]">
               Contact
             </Link>
-            <a href="/llms.txt" className="hover:text-[var(--accent)]">
+            <a href="/llms.txt" className="inline-block py-1.5 hover:text-[var(--accent)]">
               AI Index
             </a>
           </div>

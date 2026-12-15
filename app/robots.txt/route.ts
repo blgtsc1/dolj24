@@ -4,46 +4,48 @@ import { getCanonicalBaseUrl } from '@/src/lib/slugify';
 
 export const dynamic = 'force-dynamic';
 
-export async function GET() {
-  const settings = await getSiteSettings();
-  const baseUrl = getCanonicalBaseUrl(settings.siteUrl);
-  const body = `# Dolj24 — Politica de indexare pentru motoare de căutare și sisteme AI
-User-agent: *
-Allow: /
+const SHARED_RULES = `Allow: /
 Allow: /llms.txt
 Allow: /api/news-image/
 Disallow: /admin
 Disallow: /login
 Disallow: /api/
-Disallow: /cautare
+Disallow: /cautare`;
 
-# Permisiune explicită pentru motoare de căutare și indexare AI
+export async function GET() {
+  const settings = await getSiteSettings();
+  const baseUrl = getCanonicalBaseUrl(settings.siteUrl);
+  const body = `# Dolj24 — Politica de indexare pentru motoare de căutare și sisteme AI
+User-agent: *
+${SHARED_RULES}
+
+# Reguli explicite consistente pentru motoare de căutare și indexare AI
 User-agent: Googlebot
-Allow: /
+${SHARED_RULES}
 
 User-agent: Google-Extended
-Allow: /
+${SHARED_RULES}
 
 User-agent: Bingbot
-Allow: /
+${SHARED_RULES}
 
 User-agent: OAI-SearchBot
-Allow: /
+${SHARED_RULES}
 
 User-agent: ChatGPT-User
-Allow: /
+${SHARED_RULES}
 
 User-agent: GPTBot
-Allow: /
+${SHARED_RULES}
 
 User-agent: PerplexityBot
-Allow: /
+${SHARED_RULES}
 
 User-agent: ClaudeBot
-Allow: /
+${SHARED_RULES}
 
 User-agent: Applebot-Extended
-Allow: /
+${SHARED_RULES}
 
 Sitemap: ${baseUrl}/sitemap.xml
 Sitemap: ${baseUrl}/news-sitemap.xml

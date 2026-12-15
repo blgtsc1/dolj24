@@ -31,22 +31,31 @@ export async function GET(
 
   const ext = path.extname(filename).toLowerCase();
   const accept = req.headers.get('accept') || '';
-  const wantsWebp = accept.includes('image/webp') && ext !== '.webp' && ext !== '.gif' && ext !== '.avif';
+  const ALLOWED_WIDTHS = [480, 800, 1200] as const;
+  const reqW = Number(req.nextUrl.searchParams.get('w') || '0');
+  const wantsResize = reqW > 0 && reqW < 1200 && ext !== '.gif';
+  const targetWidth = wantsResize
+    ? (ALLOWED_WIDTHS.find((w) => w >= reqW) ?? 1200)
+    : 1200;
+  const wantsWebp =
+    (accept.includes('image/webp') && ext !== '.webp' && ext !== '.gif' && ext !== '.avif') ||
+    (wantsResize && (accept.includes('image/webp') || ext === '.webp'));
 
   if (wantsWebp) {
     try {
       if (!fs.existsSync(WEBP_CACHE_DIR)) {
         fs.mkdirSync(WEBP_CACHE_DIR, { recursive: true });
       }
-      const cachedPath = path.join(WEBP_CACHE_DIR, `${filename}.webp`);
+      const cacheName = targetWidth < 1200 ? `${filename}-w${targetWidth}.webp` : `${filename}.webp`;
+      const cachedPath = path.join(WEBP_CACHE_DIR, cacheName);
       let buf: Buffer;
       if (fs.existsSync(cachedPath)) {
         buf = fs.readFileSync(cachedPath);
       } else {
         buf = await sharp(filePath)
           .rotate()
-          .resize({ width: 1200, withoutEnlargement: true })
-          .webp({ quality: 78, effort: 4 })
+          .resize({ width: targetWidth, withoutEnlargement: true })
+          .webp({ quality: targetWidth <= 480 ? 74 : 78, effort: 4 })
           .toBuffer();
         fs.writeFileSync(cachedPath, buf);
       }

@@ -20,16 +20,21 @@ import {
   buildSeoTitle,
   formatRomanianDate,
   getCanonicalBaseUrl,
+  normalizeAuthorName,
+  withNewsImageWidth,
 } from '@/src/lib/slugify';
 
 export const dynamic = 'force-dynamic';
+const PAGE_SIZE = 24;
 
 export async function generateMetadata({
   params,
+  searchParams,
 }: {
   params: Promise<{ slug: string }>;
+  searchParams: Promise<{ pagina?: string }>;
 }): Promise<Metadata> {
-  const { slug } = await params;
+  const [{ slug }, sp] = await Promise.all([params, searchParams]);
   const category = await getCategoryBySlug(slug);
   if (!category) {
     return {
@@ -38,9 +43,12 @@ export async function generateMetadata({
     };
   }
 
+  const pageNum = Math.max(1, Number(sp?.pagina || '1') || 1);
   const settings = await getSiteSettings();
-  const canonical = buildCanonicalUrl(`/categorie/${category.slug}`, settings.siteUrl);
-  const title = buildSeoTitle(category.metaTitle || `Știri ${category.name} Craiova și Dolj`);
+  const baseCanonical = buildCanonicalUrl(`/categorie/${category.slug}`, settings.siteUrl);
+  const canonical = pageNum > 1 ? `${baseCanonical}?pagina=${pageNum}` : baseCanonical;
+  const baseTitle = category.metaTitle || `Știri ${category.name} Craiova și Dolj`;
+  const title = buildSeoTitle(pageNum > 1 ? `${baseTitle} — Pagina ${pageNum}` : baseTitle);
   const description = buildMetaDescription(
     category.metaDescription,
     category.intro,
@@ -69,10 +77,12 @@ export async function generateMetadata({
 
 export default async function CategoryPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ slug: string }>;
+  searchParams: Promise<{ pagina?: string }>;
 }) {
-  const { slug } = await params;
+  const [{ slug }, sp] = await Promise.all([params, searchParams]);
   const [category, allArticles, settings] = await Promise.all([
     getCategoryBySlug(slug),
     getPublishedArticles(),
@@ -88,15 +98,20 @@ export default async function CategoryPage({
       ? allArticles
       : allArticles.filter((a) => a.categorySlug === category.slug);
 
-  const articles = rawArticles.map((article) => ({
+  const totalPages = Math.max(1, Math.ceil(rawArticles.length / PAGE_SIZE));
+  const currentPage = Math.min(Math.max(1, Number(sp?.pagina || '1') || 1), totalPages);
+  const startIndex = (currentPage - 1) * PAGE_SIZE;
+  const pageSlice = rawArticles.slice(startIndex, startIndex + PAGE_SIZE);
+
+  const articles = pageSlice.map((article, idx) => ({
     slug: article.slug,
     title: article.title,
     excerpt: article.excerpt,
     category: article.category,
     publishedAt: article.publishedAt,
     formattedDate: formatRomanianDate(article.publishedAt),
-    authorName: article.authorName,
-    coverImageUrl: article.coverImageUrl,
+    authorName: normalizeAuthorName(article.authorName),
+    coverImageUrl: withNewsImageWidth(article.coverImageUrl, idx === 0 ? 800 : 480),
     coverImageAlt: article.coverImageAlt,
     coverImageWidth: article.coverImageWidth,
     coverImageHeight: article.coverImageHeight,
@@ -105,6 +120,7 @@ export default async function CategoryPage({
   const mostRead = getMostReadArticles(allArticles);
   const baseUrl = getCanonicalBaseUrl(settings.siteUrl);
   const canonicalUrl = buildCanonicalUrl(`/categorie/${category.slug}`, settings.siteUrl);
+  const pageUrl = currentPage > 1 ? `${canonicalUrl}?pagina=${currentPage}` : canonicalUrl;
 
   const breadcrumbJsonLd = {
     '@context': 'https://schema.org',
@@ -125,11 +141,38 @@ export default async function CategoryPage({
     ],
   };
 
+  const collectionJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: `Știri ${category.name} — Craiova și Dolj`,
+    url: pageUrl,
+    inLanguage: 'ro-RO',
+    isPartOf: {
+      '@type': 'WebSite',
+      url: `${baseUrl}/`,
+      name: settings.siteName || 'Dolj24',
+    },
+    mainEntity: {
+      '@type': 'ItemList',
+      numberOfItems: pageSlice.length,
+      itemListElement: pageSlice.slice(0, 12).map((art, idx) => ({
+        '@type': 'ListItem',
+        position: startIndex + idx + 1,
+        url: buildCanonicalUrl(`/articol/${art.slug}`, settings.siteUrl),
+        name: art.title,
+      })),
+    },
+  };
+
   return (
     <SiteShell>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(collectionJsonLd) }}
       />
 
       <CategoryArticlesLayout
@@ -170,6 +213,37 @@ export default async function CategoryPage({
         }
         sidebar={<SidebarWidgets mostRead={mostRead} showSport />}
       />
+
+      {totalPages > 1 && (
+        <nav
+          aria-label={`Paginare ${category.name}`}
+          className="mt-8 pt-6 border-t border-[var(--border-hairline)] flex flex-wrap items-center justify-center gap-2"
+        >
+          {currentPage > 1 && (
+            <Link
+              href={
+                currentPage === 2
+                  ? `/categorie/${category.slug}`
+                  : `/categorie/${category.slug}?pagina=${currentPage - 1}`
+              }
+              className="px-3.5 py-2 text-xs font-bold uppercase tracking-wider border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--text-primary)] hover:text-[var(--bg-canvas)] transition-colors"
+            >
+              ← Pagina anterioară
+            </Link>
+          )}
+          <span className="px-3 py-2 text-xs font-semibold text-[var(--text-muted)] tabular-nums">
+            Pagina {currentPage} din {totalPages}
+          </span>
+          {currentPage < totalPages && (
+            <Link
+              href={`/categorie/${category.slug}?pagina=${currentPage + 1}`}
+              className="px-3.5 py-2 text-xs font-bold uppercase tracking-wider border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--text-primary)] hover:text-[var(--bg-canvas)] transition-colors"
+            >
+              Pagina următoare →
+            </Link>
+          )}
+        </nav>
+      )}
     </SiteShell>
   );
 }

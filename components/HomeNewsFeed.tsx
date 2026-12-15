@@ -5,6 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import type { ArticleRecord } from '@/src/data/mock';
+import { normalizeAuthorName, withNewsImageWidth } from '@/src/lib/slugify';
 import { FreshnessBadge } from './FreshnessBadge';
 
 interface CategoryItem {
@@ -146,7 +147,7 @@ export function HomeNewsFeed({
                   className="w-28 sm:w-36 aspect-[4/3] shrink-0 overflow-hidden bg-[var(--bg-subtle)] border border-[var(--border-muted)]"
                 >
                   <Image
-                    src={art.coverImageUrl || '/media/dolj-craiova-center.jpg'}
+                    src={withNewsImageWidth(art.coverImageUrl, 480)}
                     alt={art.coverImageAlt || art.title}
                     width={320}
                     height={240}
@@ -187,7 +188,7 @@ export function HomeNewsFeed({
                   className="block aspect-[16/10] w-full overflow-hidden bg-[var(--bg-subtle)]"
                 >
                   <Image
-                    src={art.coverImageUrl || '/media/dolj-craiova-center.jpg'}
+                    src={withNewsImageWidth(art.coverImageUrl, 480)}
                     alt={art.coverImageAlt || art.title}
                     width={480}
                     height={300}
@@ -208,7 +209,7 @@ export function HomeNewsFeed({
                   <Link href={`/categorie/${art.categorySlug}`} className="uo-cat-tag">
                     {art.category}
                   </Link>
-                  <span>{art.authorName || 'Enache Silviu'}</span>
+                  <span>{normalizeAuthorName(art.authorName)}</span>
                 </div>
               </article>
             ))}

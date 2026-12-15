@@ -30,6 +30,7 @@ import type {
   SportPayload,
   WeatherPayload,
 } from '@/src/lib/externalData';
+import type { FuelPricesPayload } from '@/src/lib/doljUtilities';
 
 function WeatherIcon({
   icon,
@@ -500,7 +501,11 @@ export function SidebarWidgets({
   );
 }
 
-export function HomeUtilitiesBar() {
+export function HomeUtilitiesBar({
+  initialFuel = null,
+}: {
+  initialFuel?: FuelPricesPayload | null;
+}) {
   const [weather, setWeather] = useState<WeatherPayload | null>(null);
   const [bnr, setBnr] = useState<BnrPayload | null>(null);
   const [gold, setGold] = useState<GoldPayload | null>(null);
@@ -702,7 +707,7 @@ export function HomeUtilitiesBar() {
 
       {/* 4. Carburanți Craiova */}
       <div className="flex flex-col [&>section]:flex-1 [&>section]:uo-hard-box">
-        <FuelWidget />
+        <FuelWidget initialFuel={initialFuel} />
       </div>
     </div>
   );

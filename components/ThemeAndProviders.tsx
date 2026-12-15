@@ -10,18 +10,11 @@ import React, {
   type ReactNode,
 } from 'react';
 import { usePathname } from 'next/navigation';
-import {
-  onAuthStateChanged,
-  signInWithPopup,
-  signOut,
-  type User,
-} from 'firebase/auth';
-import { doc, getDoc } from 'firebase/firestore';
-import { auth, db, googleProvider } from '@/src/lib/firebase';
+import type { User } from 'firebase/auth';
 import type { ThemeId } from '@/src/data/mock';
 
 export const THEME_OPTIONS: Array<{ id: ThemeId; label: string; swatch: string }> = [
-  { id: 'urban', label: 'Urban', swatch: '#C93B3B' },
+  { id: 'urban', label: 'Urban', swatch: '#AD2525' },
   { id: 'intunecata', label: 'Întunecată', swatch: '#E58A44' },
   { id: 'oceanica', label: 'Oceanică', swatch: '#42BEF5' },
   { id: 'naturala', label: 'Naturală', swatch: '#52D68A' },
@@ -30,6 +23,7 @@ export const THEME_OPTIONS: Array<{ id: ThemeId; label: string; swatch: string }
 
 const THEME_STORAGE_KEY = 'dolj24_theme_v2';
 const CONSENT_STORAGE_KEY = 'dolj_stiri_cookie_consent';
+const AUTH_SESSION_HINT_KEY = 'dolj24_had_auth';
 const BOOTSTRAP_ADMIN_EMAIL = (
   process.env.NEXT_PUBLIC_BOOTSTRAP_ADMIN_EMAIL || ''
 )
@@ -233,6 +227,7 @@ export function AppProviders({
   defaultTheme?: ThemeId;
   ga4MeasurementId?: string;
 }) {
+  const pathname = usePathname();
   const [theme, setThemeState] = useState<ThemeId>(defaultTheme);
   const [user, setUser] = useState<User | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
@@ -262,10 +257,28 @@ export function AppProviders({
     }
   }, []);
 
+  const needsAuthRoute =
+    Boolean(pathname?.startsWith('/admin')) || Boolean(pathname?.startsWith('/login'));
+
   useEffect(() => {
+    let hadAuthSession = false;
+    try {
+      hadAuthSession = window.localStorage.getItem(AUTH_SESSION_HINT_KEY) === '1';
+    } catch {
+      hadAuthSession = false;
+    }
+
+    if (!needsAuthRoute && !hadAuthSession) {
+      setLoading(false);
+      return;
+    }
+
+    let active = true;
     let settled = false;
+    let unsub: (() => void) | undefined;
+
     const finishLoading = () => {
-      if (!settled) {
+      if (!settled && active) {
         settled = true;
         setLoading(false);
       }
@@ -282,61 +295,97 @@ export function AppProviders({
         new Promise<null>((resolve) => window.setTimeout(() => resolve(null), ms)),
       ]);
 
-    const unsub = onAuthStateChanged(
-      auth,
-      async (firebaseUser) => {
-        window.clearTimeout(safetyTimer);
-        setUser(firebaseUser);
-        if (!firebaseUser) {
-          setIsAdmin(false);
-          finishLoading();
-          return;
-        }
+    (async () => {
+      try {
+        const [{ onAuthStateChanged }, { doc, getDoc }, { auth, db }] = await Promise.all([
+          import('firebase/auth'),
+          import('firebase/firestore'),
+          import('@/src/lib/firebase'),
+        ]);
+        if (!active) return;
 
-        const email = firebaseUser.email?.toLowerCase() || '';
-        if (BOOTSTRAP_ADMIN_EMAIL && email === BOOTSTRAP_ADMIN_EMAIL && firebaseUser.emailVerified) {
-          setIsAdmin(true);
-          finishLoading();
-          return;
-        }
+        unsub = onAuthStateChanged(
+          auth,
+          async (firebaseUser) => {
+            if (!active) return;
+            window.clearTimeout(safetyTimer);
+            setUser(firebaseUser);
+            if (!firebaseUser) {
+              setIsAdmin(false);
+              try {
+                window.localStorage.removeItem(AUTH_SESSION_HINT_KEY);
+              } catch {
+                // ignore
+              }
+              finishLoading();
+              return;
+            }
 
-        try {
-          const byEmail = email
-            ? await withTimeout(getDoc(doc(db, 'admins', email)), 3500)
-            : null;
-          if (byEmail?.exists()) {
-            setIsAdmin(true);
-          } else {
-            const byUid = await withTimeout(
-              getDoc(doc(db, 'admins', firebaseUser.uid)),
-              3500
-            );
-            setIsAdmin(Boolean(byUid?.exists()));
+            try {
+              window.localStorage.setItem(AUTH_SESSION_HINT_KEY, '1');
+            } catch {
+              // ignore
+            }
+
+            const email = firebaseUser.email?.toLowerCase() || '';
+            if (BOOTSTRAP_ADMIN_EMAIL && email === BOOTSTRAP_ADMIN_EMAIL && firebaseUser.emailVerified) {
+              setIsAdmin(true);
+              finishLoading();
+              return;
+            }
+
+            try {
+              const byEmail = email
+                ? await withTimeout(getDoc(doc(db, 'admins', email)), 3500)
+                : null;
+              if (byEmail?.exists()) {
+                setIsAdmin(true);
+              } else {
+                const byUid = await withTimeout(
+                  getDoc(doc(db, 'admins', firebaseUser.uid)),
+                  3500
+                );
+                setIsAdmin(Boolean(byUid?.exists()));
+              }
+            } catch {
+              setIsAdmin(false);
+            } finally {
+              finishLoading();
+            }
+          },
+          () => {
+            if (!active) return;
+            window.clearTimeout(safetyTimer);
+            setUser(null);
+            setIsAdmin(false);
+            finishLoading();
           }
-        } catch {
-          setIsAdmin(false);
-        } finally {
-          finishLoading();
-        }
-      },
-      () => {
-        window.clearTimeout(safetyTimer);
-        setUser(null);
-        setIsAdmin(false);
+        );
+      } catch {
         finishLoading();
       }
-    );
+    })();
 
     return () => {
+      active = false;
       window.clearTimeout(safetyTimer);
-      unsub();
+      unsub?.();
     };
-  }, []);
+  }, [needsAuthRoute]);
 
   const signInWithGoogle = useCallback(async () => {
+    const [{ signInWithPopup }, { auth, googleProvider }] = await Promise.all([
+      import('firebase/auth'),
+      import('@/src/lib/firebase'),
+    ]);
     const result = await signInWithPopup(auth, googleProvider);
     const signedUser = result.user;
     setUser(signedUser);
+    try {
+      window.localStorage.setItem(AUTH_SESSION_HINT_KEY, '1');
+    } catch {
+      // ignore
+    }
     const email = signedUser.email?.toLowerCase() || '';
     if (BOOTSTRAP_ADMIN_EMAIL && email === BOOTSTRAP_ADMIN_EMAIL && signedUser.emailVerified) {
       setIsAdmin(true);
@@ -345,7 +394,18 @@ export function AppProviders({
   }, []);
 
   const logout = useCallback(async () => {
+    const [{ signOut }, { auth }] = await Promise.all([
+      import('firebase/auth'),
+      import('@/src/lib/firebase'),
+    ]);
     await signOut(auth);
+    setUser(null);
+    setIsAdmin(false);
+    try {
+      window.localStorage.removeItem(AUTH_SESSION_HINT_KEY);
+    } catch {
+      // ignore
+    }
   }, []);
 
   return (

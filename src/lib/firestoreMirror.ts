@@ -12,6 +12,7 @@ import {
   where,
 } from 'firebase/firestore';
 import { db } from './firebase';
+import { isFirebaseConfigured } from './firebaseConfig';
 import {
   DEMO_PAGES,
   DEMO_SETTINGS,
@@ -22,7 +23,7 @@ import {
   type SiteSettingsRecord,
   type TickerMessageRecord,
 } from '@/src/data/mock';
-import { slugifyRo } from './slugify';
+import { normalizeAuthorName, slugifyRo } from './slugify';
 
 export interface MirrorCommentRow {
   id: string;
@@ -129,7 +130,7 @@ function mapArticleDoc(id: string, data: Record<string, unknown>): ArticleRecord
     coverImageAlt: String(data.coverImageAlt || data.title || 'Dolj24'),
     coverImageWidth: typeof data.coverImageWidth === 'number' ? data.coverImageWidth : 1408,
     coverImageHeight: typeof data.coverImageHeight === 'number' ? data.coverImageHeight : 768,
-    authorName: String(data.authorName || 'SILVIU'),
+    authorName: normalizeAuthorName(data.authorName ? String(data.authorName) : undefined),
     status: (data.status as ArticleRecord['status']) || 'published',
     publishedAt: toIsoString(data.publishedAt, now),
     updatedAt: toIsoString(data.updatedAt, toIsoString(data.publishedAt, now)),
@@ -171,6 +172,9 @@ export function getMirrorDataSync(): FirestoreMirrorData | null {
 export async function ensureMirrorLoaded(): Promise<FirestoreMirrorData | null> {
   const existing = getMirrorDataSync();
   if (existing && existing.articles.length > 0) {
+    return existing;
+  }
+  if (!isFirebaseConfigured) {
     return existing;
   }
   const now = Date.now();
@@ -222,12 +226,22 @@ export function getMirrorStatus() {
 }
 
 export async function syncFirestoreMirror(options?: { force?: boolean }): Promise<SyncResult> {
+  const prev = getMirrorDataSync();
+  if (!isFirebaseConfigured) {
+    return {
+      ok: false,
+      skipped: true,
+      syncedAt: prev?.syncedAt || null,
+      counts: buildCounts(prev),
+      errors: [],
+    };
+  }
+
   if (state.inFlight) {
     return state.inFlight;
   }
 
   const now = Date.now();
-  const prev = getMirrorDataSync();
   if (!options?.force && prev && now - state.lastSyncAttemptAt < MIN_SYNC_GAP_MS) {
     return {
       ok: true,

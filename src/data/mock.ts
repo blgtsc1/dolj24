@@ -603,6 +603,27 @@ export const DEMO_PAGES: PageRecord[] = [
     body: `<p>Clima municipiului Craiova și a județului Dolj este temperat-continentală cu influențe submediteraneene, caracterizată prin veri calde și ierni moderate, cu episoade scurte de ceață dimineața pe valea Jiului.</p>
 <p>Datele meteorologice de mai jos sunt actualizate automat din rețeaua Open-Meteo pentru coordonatele Craiovei (44.33°N, 23.79°E) și te ajută să îți planifici drumurile prin oraș, lucrările agricole sau deplasările spre Calafat, Băilești și Filiași.</p>`,
   },
+  {
+    id: 'page-corecturi',
+    slug: 'politica-de-corecturi',
+    title: 'Politica de corecturi și rectificări editoriale',
+    metaTitle: 'Politica de corecturi și rectificări editoriale',
+    metaDescription:
+      'Cum verifică, corectează și actualizează transparent redacția Dolj24 informațiile din articolele publicate despre Craiova și județul Dolj.',
+    status: 'published',
+    updatedAt: '2026-12-15T06:00:00.000Z',
+    body: `<p>Redacția <strong>Dolj24</strong> își asumă acuratețea fiecărei știri publicate pentru cititorii din Craiova și județul Dolj. Atunci când apare o eroare factuală, de nume, cifră, dată sau atribuire a sursei, intervenim prompt și transparent.</p>
+<h2>Cum semnalezi o eroare sau o solicitare de drept la replică</h2>
+<p>Orice cititor, instituție publică sau persoană vizată într-un articol ne poate transmite o sesizare argumentată la adresa <a href="mailto:redactia@dolj24.com">redactia@dolj24.com</a> sau prin pagina de <a href="/contact">Contact</a>, indicând linkul articolului și informația care necesită verificare.</p>
+<h2>Cum marcăm corecturile în articole</h2>
+<ul>
+<li><strong>Erori minore (ortografie, punctuație, redactare):</strong> sunt remediate fără a schimba sensul articolului.</li>
+<li><strong>Erori factuale (cifre, date, nume, funcții, surse):</strong> sunt corectate în text, actualizăm data modificării (<code>dateModified</code>) și adăugăm o notă explicită de rectificare la finalul articolului.</li>
+<li><strong>Actualizări de conținut în desfășurare:</strong> știrile în curs de actualizare sunt marcate cu ora celei mai recente verificări și sursele oficiale suplimentare.</li>
+</ul>
+<h2>Independență și atribuirea surselor</h2>
+<p>Dolj24 citează transparent instituțiile publice, comunicatele oficiale și publicațiile de referință. Nu ștergem articole de interes public fără temei legal sau editorial justificat; preferăm corectarea transparentă și publicarea punctelor de vedere oficiale.</p>`,
+  },
 ];
 
 export const DEMO_SPORT_MATCHES: SportMatch[] = [

@@ -5,24 +5,26 @@ import Link from 'next/link';
 import { ArrowRight, Fuel } from 'lucide-react';
 import type { FuelPricesPayload } from '@/src/lib/doljUtilities';
 
-export function FuelWidget() {
-  const [fuel, setFuel] = useState<FuelPricesPayload | null>(null);
+export function FuelWidget({
+  initialFuel = null,
+}: {
+  initialFuel?: FuelPricesPayload | null;
+}) {
+  const [fuel, setFuel] = useState<FuelPricesPayload | null>(initialFuel);
 
   useEffect(() => {
+    if (initialFuel) return;
     let active = true;
-    const t = window.setTimeout(() => {
-      fetch('/api/widgets/fuel')
-        .then((r) => (r.ok ? r.json() : null))
-        .then((d: FuelPricesPayload | null) => {
-          if (active && d) setFuel(d);
-        })
-        .catch(() => {});
-    }, 260);
+    fetch('/api/widgets/fuel')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d: FuelPricesPayload | null) => {
+        if (active && d) setFuel(d);
+      })
+      .catch(() => {});
     return () => {
       active = false;
-      window.clearTimeout(t);
     };
-  }, []);
+  }, [initialFuel]);
 
   return (
     <section className="border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5">
@@ -38,46 +40,54 @@ export function FuelWidget() {
         </Link>
       </div>
 
-      {!fuel ? (
-        <div className="grid grid-cols-3 gap-2 animate-pulse">
-          <div className="h-14 bg-[var(--bg-elevated)]" />
-          <div className="h-14 bg-[var(--bg-elevated)]" />
-          <div className="h-14 bg-[var(--bg-elevated)]" />
-        </div>
-      ) : (
-        <div className="space-y-3">
-          <div className="grid grid-cols-3 gap-2 text-center">
-            <div className="border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-2.5">
-              <p className="text-[11px] text-[var(--text-muted)]">Benzină</p>
-              <p className="text-sm font-bold tabular-nums text-[var(--accent)] mt-0.5">
-                {fuel.benzinaRon.toFixed(2)}
-              </p>
-              <p className="text-[10px] text-[var(--text-muted)]">RON/L</p>
+      <div className="min-h-[108px]">
+        {!fuel ? (
+          <div className="space-y-3 animate-pulse" aria-hidden="true">
+            <div className="grid grid-cols-3 gap-2">
+              <div className="h-[76px] border border-[var(--border-muted)] bg-[var(--bg-elevated)]" />
+              <div className="h-[76px] border border-[var(--border-muted)] bg-[var(--bg-elevated)]" />
+              <div className="h-[76px] border border-[var(--border-muted)] bg-[var(--bg-elevated)]" />
             </div>
-            <div className="border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-2.5">
-              <p className="text-[11px] text-[var(--text-muted)]">Motorină</p>
-              <p className="text-sm font-bold tabular-nums text-[var(--text-primary)] mt-0.5">
-                {fuel.motorinaRon.toFixed(2)}
-              </p>
-              <p className="text-[10px] text-[var(--text-muted)]">RON/L</p>
-            </div>
-            <div className="border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-2.5">
-              <p className="text-[11px] text-[var(--text-muted)]">GPL</p>
-              <p className="text-sm font-bold tabular-nums text-[var(--text-primary)] mt-0.5">
-                {fuel.gplRon.toFixed(2)}
-              </p>
-              <p className="text-[10px] text-[var(--text-muted)]">RON/L</p>
+            <div className="flex items-center justify-between">
+              <div className="h-4 w-32 bg-[var(--bg-elevated)]" />
+              <div className="h-4 w-24 bg-[var(--bg-elevated)]" />
             </div>
           </div>
+        ) : (
+          <div className="space-y-3">
+            <div className="grid grid-cols-3 gap-2 text-center">
+              <div className="min-h-[76px] border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-2.5">
+                <p className="text-[11px] text-[var(--text-muted)]">Benzină</p>
+                <p className="text-sm font-bold tabular-nums text-[var(--accent)] mt-0.5">
+                  {fuel.benzinaRon.toFixed(2)}
+                </p>
+                <p className="text-[10px] text-[var(--text-muted)]">RON/L</p>
+              </div>
+              <div className="min-h-[76px] border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-2.5">
+                <p className="text-[11px] text-[var(--text-muted)]">Motorină</p>
+                <p className="text-sm font-bold tabular-nums text-[var(--text-primary)] mt-0.5">
+                  {fuel.motorinaRon.toFixed(2)}
+                </p>
+                <p className="text-[10px] text-[var(--text-muted)]">RON/L</p>
+              </div>
+              <div className="min-h-[76px] border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-2.5">
+                <p className="text-[11px] text-[var(--text-muted)]">GPL</p>
+                <p className="text-sm font-bold tabular-nums text-[var(--text-primary)] mt-0.5">
+                  {fuel.gplRon.toFixed(2)}
+                </p>
+                <p className="text-[10px] text-[var(--text-muted)]">RON/L</p>
+              </div>
+            </div>
 
-          <div className="flex items-center justify-between text-[11px] text-[var(--text-muted)]">
-            <span>{fuel.stationsCount} stații Craiova · {fuel.updatedAtHHMM}</span>
-            <Link href="/alerte-dolj" className="font-semibold text-[var(--accent)] hover:underline">
-              Alerte curent/apă →
-            </Link>
+            <div className="flex items-center justify-between text-[11px] text-[var(--text-muted)] min-h-[16px]">
+              <span>{fuel.stationsCount} stații Craiova · {fuel.updatedAtHHMM}</span>
+              <Link href="/alerte-dolj" className="font-semibold text-[var(--accent)] hover:underline">
+                Alerte curent/apă →
+              </Link>
+            </div>
           </div>
-        </div>
-      )}
+        )}
+      </div>
     </section>
   );
 }

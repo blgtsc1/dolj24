@@ -141,6 +141,8 @@ export function SiteHeader({
               </Link>
               <Link
                 href="/admin"
+                prefetch={false}
+                rel="nofollow"
                 className="px-2 py-0.5 border-x-2 border-[var(--accent)] text-[var(--accent)] hover:bg-[var(--accent)] hover:text-[var(--accent-contrast)] transition-colors"
               >
                 Admin
@@ -446,7 +448,7 @@ export function SiteHeader({
                   <Link href="/contact" onClick={() => setDrawerOpen(false)} className="hover:text-[var(--accent)]">
                     Contact
                   </Link>
-                  <Link href="/admin" onClick={() => setDrawerOpen(false)} className="text-[var(--accent)]">
+                  <Link href="/admin" prefetch={false} rel="nofollow" onClick={() => setDrawerOpen(false)} className="text-[var(--accent)]">
                     Panou Admin
                   </Link>
                 </div>

@@ -51,28 +51,40 @@ export function FacebookFollowPopup({
     }
 
     let triggered = false;
+    let interacted = false;
+    let timer: number | null = null;
+
     const trigger = () => {
       if (triggered) return;
       triggered = true;
       setOpen(true);
     };
 
-    const delayMs = Math.min(Math.max(3000, (delaySeconds || 4) * 1000), 10000);
-    const timer = window.setTimeout(trigger, delayMs);
+    const scheduleAfterInteraction = () => {
+      if (interacted || triggered) return;
+      interacted = true;
+      const delayMs = Math.max(15000, (delaySeconds || 15) * 1000);
+      timer = window.setTimeout(trigger, delayMs);
+    };
 
     const onScroll = () => {
+      scheduleAfterInteraction();
       const docHeight =
         document.documentElement.scrollHeight - document.documentElement.clientHeight;
       if (docHeight <= 0) return;
-      if (window.scrollY / docHeight >= 0.35) {
+      if (window.scrollY / docHeight >= 0.4) {
         trigger();
       }
     };
 
     window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('pointerdown', scheduleAfterInteraction, { passive: true, once: true });
+    window.addEventListener('keydown', scheduleAfterInteraction, { passive: true, once: true });
     return () => {
-      window.clearTimeout(timer);
+      if (timer !== null) window.clearTimeout(timer);
       window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('pointerdown', scheduleAfterInteraction);
+      window.removeEventListener('keydown', scheduleAfterInteraction);
     };
   }, [pathname, delaySeconds]);
 
@@ -133,8 +145,12 @@ export function FacebookFollowPopup({
         {/* Hero Image */}
         <div className="relative aspect-[16/9] w-full overflow-hidden bg-[#0e1b33]">
           <img
-            src="/facebook-popup-banner.jpg"
+            src="/media/facebook-popup-banner.webp"
             alt="Centrul Craiovei iluminat seara — Comunitatea Dolj24 pe Facebook"
+            width={920}
+            height={517}
+            loading="lazy"
+            decoding="async"
             className="h-full w-full object-cover"
           />
           <div
@@ -154,7 +170,7 @@ export function FacebookFollowPopup({
 
           {/* Bottom-left badge on hero */}
           <div className="absolute bottom-3 left-4 right-4 flex items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-2 rounded-full bg-[#1877F2] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-white shadow-md">
+            <span className="inline-flex items-center gap-2 rounded-full bg-[#145DBF] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-white shadow-md">
               <FacebookLogoIcon className="w-3.5 h-3.5" />
               <span>Comunitatea Dolj24</span>
             </span>
@@ -185,7 +201,7 @@ export function FacebookFollowPopup({
           {/* Highlights */}
           <div className="grid grid-cols-2 gap-2.5 mb-5 text-left">
             <div className="flex items-center gap-2 border border-[var(--border-muted)] bg-[var(--bg-canvas)] px-3 py-2">
-              <Newspaper className="w-4 h-4 shrink-0 text-[#1877F2]" />
+              <Newspaper className="w-4 h-4 shrink-0 text-[#145DBF]" />
               <span className="text-xs font-medium text-[var(--text-primary)]">
                 Știri verificate zilnic
               </span>
@@ -204,7 +220,7 @@ export function FacebookFollowPopup({
             target="_blank"
             rel="noopener noreferrer"
             onClick={handleFollowClick}
-            className="group w-full inline-flex items-center justify-center gap-2.5 px-5 py-3.5 text-sm font-bold text-white bg-[#1877F2] hover:bg-[#1466d2] active:scale-[0.99] transition-all shadow-lg shadow-[#1877F2]/25"
+            className="group w-full inline-flex items-center justify-center gap-2.5 px-5 py-3.5 text-sm font-bold text-white bg-[#145DBF] hover:bg-[#104ba0] active:scale-[0.99] transition-all shadow-lg shadow-[#145DBF]/25"
           >
             <FacebookLogoIcon className="w-5 h-5" />
             <span>Urmărește Dolj24 pe Facebook</span>

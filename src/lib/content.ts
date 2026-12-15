@@ -59,7 +59,14 @@ export async function getCategoryBySlug(slug: string): Promise<CategoryRecord | 
 
 export async function getPublishedPages(): Promise<PageRecord[]> {
   const mirror = await ensureMirrorLoaded();
-  return mirror && mirror.pages.length > 0 ? mirror.pages : DEMO_PAGES;
+  if (!mirror || mirror.pages.length === 0) {
+    return DEMO_PAGES;
+  }
+  const existingSlugs = new Set(mirror.pages.map((p) => p.slug));
+  const missingCore = DEMO_PAGES.filter(
+    (p) => p.slug === 'politica-de-corecturi' && !existingSlugs.has(p.slug)
+  );
+  return missingCore.length > 0 ? [...mirror.pages, ...missingCore] : mirror.pages;
 }
 
 export async function getPageBySlug(slug: string): Promise<PageRecord | null> {

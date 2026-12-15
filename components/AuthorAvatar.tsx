@@ -27,10 +27,16 @@ export function AuthorAvatar({
     );
   }
 
+  const px = size === 'lg' ? 112 : size === 'sm' ? 40 : 64;
+
   return (
     <img
       src="/api/author-photo"
       alt="Enache Silviu"
+      width={px}
+      height={px}
+      loading="lazy"
+      decoding="async"
       onError={() => setFailed(true)}
       className={`${dims} rounded-full shrink-0 object-cover border-2 border-[var(--accent)] shadow-sm bg-[var(--bg-elevated)]`}
     />

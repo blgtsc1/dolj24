@@ -7,7 +7,7 @@ import { HomeNewsFeed } from '@/components/HomeNewsFeed';
 import { CraiovaMatchCenter } from '@/components/CraiovaMatchCenter';
 import { HomeUtilitiesBar, SidebarWidgets } from '@/components/SidebarWidgets';
 import { MorningBriefingCard } from '@/components/MorningBriefingCard';
-import { getMorningBriefing } from '@/src/lib/doljUtilities';
+import { getCraiovaFuelPrices, getMorningBriefing } from '@/src/lib/doljUtilities';
 import {
   getCategories,
   getFierbinteArticles,
@@ -19,6 +19,8 @@ import {
   buildCanonicalUrl,
   formatRomanianDate,
   getCanonicalBaseUrl,
+  normalizeAuthorName,
+  withNewsImageWidth,
 } from '@/src/lib/slugify';
 
 export const dynamic = 'force-dynamic';
@@ -48,10 +50,11 @@ function shortRoDate(iso: string): string {
 }
 
 export default async function HomePage() {
-  const [articles, categories, settings] = await Promise.all([
+  const [articles, categories, settings, initialFuel] = await Promise.all([
     getPublishedArticles(),
     getCategories(),
     getSiteSettings(),
+    getCraiovaFuelPrices().catch(() => null),
   ]);
 
   const morningBriefing = getMorningBriefing(articles);
@@ -74,6 +77,7 @@ export default async function HomePage() {
   const orgJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'NewsMediaOrganization',
+    '@id': `${baseUrl}/#organization`,
     name: settings.siteName,
     url: `${baseUrl}/`,
     logo: {
@@ -81,6 +85,22 @@ export default async function HomePage() {
       url: `${baseUrl}/logo.png`,
       width: 512,
       height: 128,
+    },
+    publishingPrinciples: `${baseUrl}/pagina/despre-noi`,
+    correctionsPolicy: `${baseUrl}/pagina/politica-de-corecturi`,
+    contactPoint: {
+      '@type': 'ContactPoint',
+      contactType: 'editorial',
+      email: settings.contactEmail || 'redactia@dolj24.com',
+      areaServed: 'RO',
+      availableLanguage: ['ro'],
+    },
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: 'Str. A.I. Cuza nr. 14',
+      addressLocality: 'Craiova',
+      addressRegion: 'Dolj',
+      addressCountry: 'RO',
     },
     sameAs: (() => {
       const cleaned = [settings.socialFacebook, settings.socialInstagram, settings.socialYoutube]
@@ -123,6 +143,10 @@ export default async function HomePage() {
       />
 
       <div className="space-y-10">
+        <h1 className="sr-only">
+          Dolj24 — Știri locale din Craiova și județul Dolj
+        </h1>
+
         {/* ================================================================
             1. ABOVE-THE-FOLD 3-COLUMN URBAN OBSERVER HERO GRID
            ================================================================ */}
@@ -145,7 +169,7 @@ export default async function HomePage() {
                     className="block aspect-[16/10] w-full overflow-hidden bg-[var(--bg-subtle)]"
                   >
                     <Image
-                      src={art.coverImageUrl || '/media/dolj-craiova-center.jpg'}
+                      src={withNewsImageWidth(art.coverImageUrl, 800)}
                       alt={art.coverImageAlt || art.title}
                       width={art.coverImageWidth || 1280}
                       height={art.coverImageHeight || 720}
@@ -159,19 +183,17 @@ export default async function HomePage() {
 
                   {/* Signature overlapped white multi-line boxed title */}
                   <div className="-mt-7 relative z-10 px-3 text-center">
-                    {idx === 0 ? (
-                      <h1 className="font-display text-2xl sm:text-[26px] font-extrabold">
-                        <Link href={`/articol/${art.slug}`} className="uo-boxed-title">
-                          {art.title}
-                        </Link>
-                      </h1>
-                    ) : (
-                      <h2 className="font-display text-2xl sm:text-[25px] font-extrabold">
-                        <Link href={`/articol/${art.slug}`} className="uo-boxed-title">
-                          {art.title}
-                        </Link>
-                      </h2>
-                    )}
+                    <h2
+                      className={
+                        idx === 0
+                          ? 'font-display text-2xl sm:text-[26px] font-extrabold'
+                          : 'font-display text-2xl sm:text-[25px] font-extrabold'
+                      }
+                    >
+                      <Link href={`/articol/${art.slug}`} className="uo-boxed-title">
+                        {art.title}
+                      </Link>
+                    </h2>
                   </div>
 
                   {/* | CATEGORY | Author */}
@@ -180,7 +202,7 @@ export default async function HomePage() {
                       {art.category}
                     </Link>
                     <span className="font-semibold text-[var(--text-primary)]">
-                      {art.authorName || 'Enache Silviu'}
+                      {normalizeAuthorName(art.authorName)}
                     </span>
                   </div>
 
@@ -219,7 +241,7 @@ export default async function HomePage() {
                     className="block aspect-[16/10] w-full overflow-hidden bg-[var(--bg-subtle)]"
                   >
                     <Image
-                      src={art.coverImageUrl || '/media/dolj-craiova-center.jpg'}
+                      src={withNewsImageWidth(art.coverImageUrl, 480)}
                       alt={art.coverImageAlt || art.title}
                       width={640}
                       height={400}
@@ -241,7 +263,7 @@ export default async function HomePage() {
                       {art.category}
                     </Link>
                     <span className="font-medium text-[var(--text-secondary)]">
-                      {art.authorName || 'Enache Silviu'}
+                      {normalizeAuthorName(art.authorName)}
                     </span>
                   </div>
                 </article>
@@ -340,7 +362,7 @@ export default async function HomePage() {
                     className="block aspect-[16/10] w-full overflow-hidden bg-[var(--bg-subtle)]"
                   >
                     <Image
-                      src={spotlightFeature.coverImageUrl || '/media/dolj-craiova-center.jpg'}
+                      src={withNewsImageWidth(spotlightFeature.coverImageUrl, 800)}
                       alt={spotlightFeature.coverImageAlt || spotlightFeature.title}
                       width={spotlightFeature.coverImageWidth || 1280}
                       height={spotlightFeature.coverImageHeight || 720}
@@ -365,7 +387,7 @@ export default async function HomePage() {
                       {spotlightFeature.category}
                     </Link>
                     <span className="font-semibold text-[var(--text-primary)]">
-                      {spotlightFeature.authorName || 'Enache Silviu'}
+                      {normalizeAuthorName(spotlightFeature.authorName)}
                     </span>
                     <span>·</span>
                     <time dateTime={spotlightFeature.publishedAt}>
@@ -426,7 +448,7 @@ export default async function HomePage() {
                       className="block aspect-[16/10] w-full overflow-hidden bg-[var(--bg-subtle)]"
                     >
                       <Image
-                        src={art.coverImageUrl || '/media/dolj-craiova-center.jpg'}
+                        src={withNewsImageWidth(art.coverImageUrl, 480)}
                         alt={art.coverImageAlt || art.title}
                         width={640}
                         height={400}
@@ -511,7 +533,7 @@ export default async function HomePage() {
               Utile zilnic în Dolj
             </h2>
           </div>
-          <HomeUtilitiesBar />
+          <HomeUtilitiesBar initialFuel={initialFuel} />
         </section>
       </div>
     </SiteShell>

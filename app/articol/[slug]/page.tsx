@@ -31,7 +31,9 @@ import {
   estimateReadingMinutes,
   formatRomanianDate,
   getCanonicalBaseUrl,
+  normalizeAuthorName,
   sanitizeEditorialHtml,
+  withNewsImageWidth,
 } from '@/src/lib/slugify';
 
 export const dynamic = 'force-dynamic';
@@ -87,7 +89,7 @@ export async function generateMetadata({
       url: canonical,
       publishedTime: article.publishedAt,
       modifiedTime: article.updatedAt || article.publishedAt,
-      authors: [article.authorName || 'Enache Silviu'],
+      authors: [normalizeAuthorName(article.authorName)],
       section: article.category,
       images: [
         {
@@ -161,7 +163,7 @@ export default async function ArticlePage({
   const readingMinutes = estimateReadingMinutes(article.body);
   const initialReactions = getArticleReactions(article.slug);
   const realViews = getArticleViewCount(article.slug);
-  const authorName = article.authorName || 'Enache Silviu';
+  const authorName = normalizeAuthorName(article.authorName);
   const plainWords = article.body.replace(/<[^>]*>/g, ' ').trim().split(/\s+/).filter(Boolean).length;
 
   const newsArticleJsonLd = {
@@ -200,8 +202,9 @@ export default async function ArticlePage({
       ],
     },
     publisher: {
-      '@type': 'Organization',
-      name: 'Dolj24',
+      '@type': 'NewsMediaOrganization',
+      '@id': `${baseUrl}/#organization`,
+      name: settings.siteName || 'Dolj24',
       url: `${baseUrl}/`,
       logo: {
         '@type': 'ImageObject',
@@ -422,7 +425,7 @@ export default async function ArticlePage({
                       className="block aspect-[16/10] bg-[var(--bg-elevated)] overflow-hidden"
                     >
                       <Image
-                        src={rel.coverImageUrl}
+                        src={withNewsImageWidth(rel.coverImageUrl, 480)}
                         alt={rel.coverImageAlt || rel.title}
                         width={rel.coverImageWidth || 1200}
                         height={rel.coverImageHeight || 675}

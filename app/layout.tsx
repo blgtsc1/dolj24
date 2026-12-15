@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import Script from 'next/script';
 import {
+  Big_Shoulders,
+  Big_Shoulders_Inline,
   Roboto_Slab,
   Work_Sans,
 } from 'next/font/google';
@@ -23,6 +25,24 @@ const workSans = Work_Sans({
   variable: '--font-sans',
 });
 
+const bigShoulders = Big_Shoulders({
+  subsets: ['latin', 'latin-ext'],
+  weight: ['700', '800'],
+  display: 'swap',
+  adjustFontFallback: false,
+  fallback: ['Arial Narrow', 'sans-serif'],
+  variable: '--font-display',
+});
+
+const bigShouldersInline = Big_Shoulders_Inline({
+  subsets: ['latin', 'latin-ext'],
+  weight: ['700', '800', '900'],
+  display: 'swap',
+  adjustFontFallback: false,
+  fallback: ['Arial Narrow', 'Impact', 'sans-serif'],
+  variable: '--font-masthead',
+});
+
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSiteSettings();
   const baseUrl = getCanonicalBaseUrl(settings.siteUrl);
@@ -37,6 +57,20 @@ export async function generateMetadata(): Promise<Metadata> {
     },
     description:
       'Dolj24 – portal de știri locale din Craiova și județul Dolj: administrație, economie, sport Universitatea Craiova, vreme, curs BNR și preț aur azi.',
+    robots: {
+      index: true,
+      follow: true,
+      'max-image-preview': 'large',
+      'max-snippet': -1,
+      'max-video-preview': -1,
+      googleBot: {
+        index: true,
+        follow: true,
+        'max-image-preview': 'large',
+        'max-snippet': -1,
+        'max-video-preview': -1,
+      },
+    },
     alternates: {
       canonical: `${baseUrl}/`,
       types: {
@@ -90,17 +124,9 @@ export default async function RootLayout({
       lang="ro"
       data-theme={initialTheme}
       data-scroll-behavior="smooth"
-      className={`${robotoSlab.variable} ${workSans.variable}`}
+      className={`${robotoSlab.variable} ${workSans.variable} ${bigShoulders.variable} ${bigShouldersInline.variable}`}
       suppressHydrationWarning
     >
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link
-          rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Inline:opsz,wght@10..72,700..900&family=Big+Shoulders:opsz,wght@10..72,700..800&display=swap"
-        />
-      </head>
       <body className="min-h-screen antialiased">
         <Script id="dolj-theme-init" strategy="beforeInteractive">
           {themeInitScript}

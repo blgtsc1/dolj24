@@ -59,9 +59,9 @@ export function CraiovaMatchCenter({ compact = false }: { compact?: boolean }) {
 
   if (!data) {
     return (
-      <section className="border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 animate-pulse">
+      <section className="min-h-[240px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 animate-pulse">
         <div className="h-5 bg-[var(--bg-elevated)] w-56 mb-4" />
-        <div className="h-20 bg-[var(--bg-elevated)] w-full" />
+        <div className="h-36 bg-[var(--bg-elevated)] w-full" />
       </section>
     );
   }

@@ -1,8 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 import fs from 'fs';
 import path from 'path';
+import sharp from 'sharp';
 
 const ASSETS_DIR = path.resolve(process.cwd(), 'src', 'assets', 'images');
+const PUBLIC_DIR = path.resolve(process.cwd(), 'public');
+let cachedPopupWebp: Buffer | null = null;
 
 const ALLOWED_MEDIA: Record<string, string> = {
   'dolj-craiova-center.jpg': 'dolj_craiova_center_1796903123386.jpg',
@@ -34,6 +37,29 @@ export async function GET(
         'Cache-Control': 'public, max-age=31536000, immutable',
       },
     });
+  }
+
+  if (name === 'facebook-popup-banner.webp') {
+    try {
+      if (!cachedPopupWebp) {
+        const srcPath = path.resolve(PUBLIC_DIR, 'facebook-popup-banner.jpg');
+        cachedPopupWebp = await sharp(srcPath)
+          .rotate()
+          .resize({ width: 920, withoutEnlargement: true })
+          .webp({ quality: 78, effort: 4 })
+          .toBuffer();
+      }
+      return new NextResponse(new Uint8Array(cachedPopupWebp), {
+        status: 200,
+        headers: {
+          'Content-Type': 'image/webp',
+          'Cache-Control': 'public, max-age=31536000, immutable',
+          'X-Content-Type-Options': 'nosniff',
+        },
+      });
+    } catch {
+      return NextResponse.json({ error: 'Imagine indisponibilă.' }, { status: 404 });
+    }
   }
 
   const mappedFilename = ALLOWED_MEDIA[name];

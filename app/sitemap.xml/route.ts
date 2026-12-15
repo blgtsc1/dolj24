@@ -78,8 +78,13 @@ export async function GET() {
   ];
 
   for (const cat of categories) {
+    const latestCatArt =
+      cat.slug === 'ultima-ora'
+        ? articles[0]
+        : articles.find((a) => a.categorySlug === cat.slug);
     urls.push({
       loc: `${baseUrl}/categorie/${cat.slug}`,
+      lastmod: latestCatArt?.updatedAt || latestCatArt?.publishedAt,
       changefreq: 'daily',
       priority: '0.8',
     });

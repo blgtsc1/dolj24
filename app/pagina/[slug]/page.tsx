@@ -102,12 +102,37 @@ export default async function StaticContentPage({
     ],
   };
 
+  const aboutPageJsonLd =
+    page.slug === 'despre-noi'
+      ? {
+          '@context': 'https://schema.org',
+          '@type': 'AboutPage',
+          name: page.title,
+          url: canonicalUrl,
+          inLanguage: 'ro-RO',
+          mainEntity: {
+            '@type': 'NewsMediaOrganization',
+            '@id': `${baseUrl}/#organization`,
+            name: settings.siteName || 'Dolj24',
+            url: `${baseUrl}/`,
+            publishingPrinciples: `${baseUrl}/pagina/despre-noi`,
+            correctionsPolicy: `${baseUrl}/pagina/politica-de-corecturi`,
+          },
+        }
+      : null;
+
   return (
     <SiteShell>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
       />
+      {aboutPageJsonLd && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(aboutPageJsonLd) }}
+        />
+      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         <article className="lg:col-span-8 border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6 sm:p-8">
