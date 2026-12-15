@@ -114,11 +114,31 @@ export function normalizeAuthorName(raw?: string | null): string {
   return trimmed;
 }
 
-export function withNewsImageWidth(url: string | undefined | null, width: 480 | 800 | 1200): string {
+export function withNewsImageWidth(
+  url: string | undefined | null,
+  width: 480 | 800 | 1200,
+  height?: 300 | 360 | 500
+): string {
   const safe = (url || '/media/dolj-craiova-center.jpg').trim();
-  if (!safe.startsWith('/api/news-image/')) return safe;
-  if (width >= 1200) return safe;
-  return safe.includes('?') ? `${safe}&w=${width}` : `${safe}?w=${width}`;
+
+  if (safe.startsWith('/api/news-image/')) {
+    if (safe.startsWith('/api/news-image/remote')) return safe;
+    if (width >= 1200 && !height) return safe;
+    const params = new URLSearchParams();
+    params.set('w', String(width));
+    if (height) params.set('h', String(height));
+    return `${safe}${safe.includes('?') ? '&' : '?'}${params.toString()}`;
+  }
+
+  if (/^https?:\/\//i.test(safe) && !/^https?:\/\/(www\.)?dolj24\.com\//i.test(safe)) {
+    const params = new URLSearchParams();
+    params.set('url', safe);
+    params.set('w', String(width));
+    if (height) params.set('h', String(height));
+    return `/api/news-image/remote?${params.toString()}`;
+  }
+
+  return safe;
 }
 
 export function estimateReadingTimeMinutes(text: string): number {

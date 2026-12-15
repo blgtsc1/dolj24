@@ -143,7 +143,7 @@ export default async function HomePage() {
       />
 
       <div className="space-y-10">
-        <h1 className="sr-only">
+        <h1 className="font-display text-xs sm:text-sm font-extrabold uppercase tracking-[0.14em] text-[var(--text-muted)] text-center pb-2 border-b border-[var(--border-muted)]">
           Dolj24 — Știri locale din Craiova și județul Dolj
         </h1>
 
@@ -169,10 +169,10 @@ export default async function HomePage() {
                     className="block aspect-[16/10] w-full overflow-hidden bg-[var(--bg-subtle)]"
                   >
                     <Image
-                      src={withNewsImageWidth(art.coverImageUrl, 800)}
+                      src={withNewsImageWidth(art.coverImageUrl, 800, 500)}
                       alt={art.coverImageAlt || art.title}
-                      width={art.coverImageWidth || 1280}
-                      height={art.coverImageHeight || 720}
+                      width={800}
+                      height={500}
                       sizes="(max-width: 1024px) 100vw, 400px"
                       priority={idx === 0}
                       fetchPriority={idx === 0 ? 'high' : 'auto'}
@@ -241,10 +241,10 @@ export default async function HomePage() {
                     className="block aspect-[16/10] w-full overflow-hidden bg-[var(--bg-subtle)]"
                   >
                     <Image
-                      src={withNewsImageWidth(art.coverImageUrl, 480)}
+                      src={withNewsImageWidth(art.coverImageUrl, 480, 300)}
                       alt={art.coverImageAlt || art.title}
-                      width={640}
-                      height={400}
+                      width={480}
+                      height={300}
                       sizes="(max-width: 640px) 100vw, 300px"
                       loading="lazy"
                       referrerPolicy="no-referrer"
@@ -362,10 +362,10 @@ export default async function HomePage() {
                     className="block aspect-[16/10] w-full overflow-hidden bg-[var(--bg-subtle)]"
                   >
                     <Image
-                      src={withNewsImageWidth(spotlightFeature.coverImageUrl, 800)}
+                      src={withNewsImageWidth(spotlightFeature.coverImageUrl, 800, 500)}
                       alt={spotlightFeature.coverImageAlt || spotlightFeature.title}
-                      width={spotlightFeature.coverImageWidth || 1280}
-                      height={spotlightFeature.coverImageHeight || 720}
+                      width={800}
+                      height={500}
                       sizes="(max-width: 1024px) 100vw, 620px"
                       loading="lazy"
                       referrerPolicy="no-referrer"
@@ -448,10 +448,10 @@ export default async function HomePage() {
                       className="block aspect-[16/10] w-full overflow-hidden bg-[var(--bg-subtle)]"
                     >
                       <Image
-                        src={withNewsImageWidth(art.coverImageUrl, 480)}
+                        src={withNewsImageWidth(art.coverImageUrl, 480, 300)}
                         alt={art.coverImageAlt || art.title}
-                        width={640}
-                        height={400}
+                        width={480}
+                        height={300}
                         sizes="(max-width: 640px) 100vw, 350px"
                         loading="lazy"
                         referrerPolicy="no-referrer"

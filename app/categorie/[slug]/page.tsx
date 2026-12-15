@@ -111,10 +111,14 @@ export default async function CategoryPage({
     publishedAt: article.publishedAt,
     formattedDate: formatRomanianDate(article.publishedAt),
     authorName: normalizeAuthorName(article.authorName),
-    coverImageUrl: withNewsImageWidth(article.coverImageUrl, idx === 0 ? 800 : 480),
+    coverImageUrl: withNewsImageWidth(
+      article.coverImageUrl,
+      idx === 0 ? 800 : 480,
+      idx === 0 ? 500 : 300
+    ),
     coverImageAlt: article.coverImageAlt,
-    coverImageWidth: article.coverImageWidth,
-    coverImageHeight: article.coverImageHeight,
+    coverImageWidth: idx === 0 ? 800 : 480,
+    coverImageHeight: idx === 0 ? 500 : 300,
   }));
 
   const mostRead = getMostReadArticles(allArticles);

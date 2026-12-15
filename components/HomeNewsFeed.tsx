@@ -147,10 +147,10 @@ export function HomeNewsFeed({
                   className="w-28 sm:w-36 aspect-[4/3] shrink-0 overflow-hidden bg-[var(--bg-subtle)] border border-[var(--border-muted)]"
                 >
                   <Image
-                    src={withNewsImageWidth(art.coverImageUrl, 480)}
+                    src={withNewsImageWidth(art.coverImageUrl, 480, 360)}
                     alt={art.coverImageAlt || art.title}
-                    width={320}
-                    height={240}
+                    width={480}
+                    height={360}
                     sizes="144px"
                     loading="lazy"
                     referrerPolicy="no-referrer"
@@ -188,7 +188,7 @@ export function HomeNewsFeed({
                   className="block aspect-[16/10] w-full overflow-hidden bg-[var(--bg-subtle)]"
                 >
                   <Image
-                    src={withNewsImageWidth(art.coverImageUrl, 480)}
+                    src={withNewsImageWidth(art.coverImageUrl, 480, 300)}
                     alt={art.coverImageAlt || art.title}
                     width={480}
                     height={300}

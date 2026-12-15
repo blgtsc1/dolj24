@@ -333,7 +333,7 @@ export default async function ArticlePage({
 
           <figure className="mb-6 border border-[var(--border-hairline)] bg-[var(--bg-surface)] overflow-hidden">
             <Image
-              src={article.coverImageUrl}
+              src={withNewsImageWidth(article.coverImageUrl, 1200)}
               alt={article.coverImageAlt || article.title}
               width={article.coverImageWidth || 1200}
               height={article.coverImageHeight || 675}
@@ -425,10 +425,10 @@ export default async function ArticlePage({
                       className="block aspect-[16/10] bg-[var(--bg-elevated)] overflow-hidden"
                     >
                       <Image
-                        src={withNewsImageWidth(rel.coverImageUrl, 480)}
+                        src={withNewsImageWidth(rel.coverImageUrl, 480, 300)}
                         alt={rel.coverImageAlt || rel.title}
-                        width={rel.coverImageWidth || 1200}
-                        height={rel.coverImageHeight || 675}
+                        width={480}
+                        height={300}
                         sizes="(max-width: 640px) 100vw, 380px"
                         loading="lazy"
                         referrerPolicy="no-referrer"

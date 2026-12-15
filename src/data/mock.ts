@@ -508,11 +508,11 @@ export const DEMO_PAGES: PageRecord[] = [
     body: `<p><strong>Dolj24</strong> este o publicație locală independentă dedicată informării corecte, rapide și echilibrate a cetățenilor din Craiova, Calafat, Băilești, Filiași, Segarcea, Bechet și toate comunele județului Dolj.</p>
 <h2>Echipa redacțională</h2>
 <ul>
-<li><strong>SILVIU</strong> — Fondator & Redactor-șef, Știri locale Craiova, Dolj & Sport</li>
+<li><strong><a href="/autor/enache-silviu">Enache Silviu</a></strong> — Fondator & Redactor-șef, Știri locale Craiova, Dolj & Sport</li>
 <li><strong>Redacția Dolj24</strong> — Economie, Cultură, Sănătate & Comunitate Dolj</li>
 </ul>
-<h2>Politica editorială și verificarea surselor</h2>
-<p>Fiecare articol publicat pe Dolj24 se bazează pe surse oficiale, documente publice sau verificări directe din teren. Nu publicăm conținut generat automat în masă și corectăm transparent orice eroare factuală semnalată de cititori la adresa <a href="mailto:redactia@dolj24.com">redactia@dolj24.com</a>.</p>
+<h2>Politica editorială, corecturi și verificarea surselor</h2>
+<p>Fiecare articol publicat pe Dolj24 se bazează pe surse oficiale, documente publice sau verificări directe din teren. Nu publicăm conținut generat automat în masă și corectăm transparent orice eroare factuală semnalată de cititori la adresa <a href="mailto:redactia@dolj24.com">redactia@dolj24.com</a> — detalii în <a href="/pagina/politica-de-corecturi">Politica de corecturi</a>.</p>
 <h2>Surse de date oficiale utilizate</h2>
 <p>Datele afișate în secțiunile utilitare provin direct din surse deschise verificate: Banca Națională a României (curs valutar oficial BNR), Open-Meteo (date meteorologice pentru Craiova) și cotații spot internaționale pentru prețul orientativ al aurului.</p>`,
   },

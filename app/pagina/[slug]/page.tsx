@@ -162,6 +162,57 @@ export default async function StaticContentPage({
             dangerouslySetInnerHTML={{ __html: safeHtml }}
           />
 
+          {(page.slug === 'despre-noi' ||
+            page.slug === 'contact' ||
+            page.slug === 'termeni-si-conditii') && (
+            <section
+              aria-label="Transparență editorială Dolj24"
+              className="mt-8 pt-6 border-t border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-5 space-y-2.5 text-sm text-[var(--text-secondary)]"
+            >
+              <h2 className="font-display text-lg font-extrabold uppercase tracking-wide text-[var(--text-primary)]">
+                Casetă editorială &amp; transparență
+              </h2>
+              <ul className="space-y-1.5 text-xs sm:text-sm">
+                <li>
+                  <strong className="text-[var(--text-primary)]">Publicație:</strong>{' '}
+                  {settings.siteName || 'Dolj24'} (dolj24.com) — Jurnalism local pentru Craiova și județul Dolj
+                </li>
+                <li>
+                  <strong className="text-[var(--text-primary)]">Fondator &amp; Editor:</strong>{' '}
+                  <Link href="/autor/enache-silviu" className="text-[var(--accent)] font-semibold hover:underline">
+                    Enache Silviu
+                  </Link>
+                </li>
+                {process.env.NEXT_PUBLIC_PUBLISHER_LEGAL_NAME && (
+                  <li>
+                    <strong className="text-[var(--text-primary)]">Editor juridic:</strong>{' '}
+                    {process.env.NEXT_PUBLIC_PUBLISHER_LEGAL_NAME}
+                    {process.env.NEXT_PUBLIC_PUBLISHER_CUI
+                      ? ` · CUI: ${process.env.NEXT_PUBLIC_PUBLISHER_CUI}`
+                      : ''}
+                  </li>
+                )}
+                <li>
+                  <strong className="text-[var(--text-primary)]">Sediu redacție:</strong>{' '}
+                  Str. A.I. Cuza nr. 14, Craiova, jud. Dolj
+                </li>
+                <li>
+                  <strong className="text-[var(--text-primary)]">Contact &amp; rectificări:</strong>{' '}
+                  <a
+                    href={`mailto:${settings.contactEmail || 'redactia@dolj24.com'}`}
+                    className="text-[var(--accent)] font-semibold hover:underline"
+                  >
+                    {settings.contactEmail || 'redactia@dolj24.com'}
+                  </a>
+                  {' · '}
+                  <Link href="/pagina/politica-de-corecturi" className="text-[var(--accent)] font-semibold hover:underline">
+                    Politica de corecturi
+                  </Link>
+                </li>
+              </ul>
+            </section>
+          )}
+
           {page.slug === 'politica-de-confidentialitate' && <GdprDeletionForm />}
         </article>
 

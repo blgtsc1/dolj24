@@ -218,10 +218,10 @@ export default async function AuthorPage({
                     className="sm:w-44 aspect-[16/10] shrink-0 overflow-hidden bg-[var(--bg-subtle)] border border-[var(--border-muted)]"
                   >
                     <Image
-                      src={withNewsImageWidth(art.coverImageUrl, 480)}
+                      src={withNewsImageWidth(art.coverImageUrl, 480, 300)}
                       alt={art.coverImageAlt || art.title}
-                      width={400}
-                      height={250}
+                      width={480}
+                      height={300}
                       sizes="180px"
                       loading="lazy"
                       referrerPolicy="no-referrer"
