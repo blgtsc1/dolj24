@@ -28,6 +28,7 @@ import {
   FileText,
   Flame,
   LayoutGrid,
+  ListChecks,
   LogOut,
   Mail,
   MessageSquare,
@@ -36,6 +37,7 @@ import {
   Save,
   Send,
   Settings,
+  Share2,
   Shield,
   Trash2,
   X,
@@ -62,6 +64,9 @@ import dynamic from 'next/dynamic';
 import { slugifyRomanian } from '@/src/lib/slugify';
 import { THEME_OPTIONS, useAuth } from '@/components/ThemeAndProviders';
 import type { DailyPoint } from '@/components/AdminCharts';
+import { AdminPollManager } from '@/components/AdminPollManager';
+import { AdminFacebookManager } from '@/components/AdminFacebookManager';
+import type { FacebookPostedEntry } from '@/src/lib/facebookService';
 
 const AdminCharts = dynamic(
   () => import('@/components/AdminCharts').then((m) => m.AdminCharts),
@@ -81,6 +86,8 @@ type AdminTab =
   | 'pages'
   | 'navigation'
   | 'settings'
+  | 'poll'
+  | 'facebook'
   | 'push'
   | 'comments'
   | 'subscribers';
@@ -164,6 +171,8 @@ export default function AdminPage() {
   const [subscribers, setSubscribers] = useState<AdminSubscriberRow[]>([]);
   const [adminUsers, setAdminUsers] = useState<AdminUserRow[]>([]);
   const [pushNotifications, setPushNotifications] = useState<PushNotificationRecord[]>([]);
+  const [fbPostedMap, setFbPostedMap] = useState<Record<string, FacebookPostedEntry>>({});
+  const [fbPostingSlug, setFbPostingSlug] = useState<string | null>(null);
 
   // Filters
   const [articleSearch, setArticleSearch] = useState('');
@@ -236,6 +245,61 @@ export default function AdminPage() {
     }, 4500);
   }, []);
 
+  const handleManualFacebookPost = useCallback(
+    async (art: ArticleRecord) => {
+      const alreadyPosted = Boolean(fbPostedMap[art.slug]);
+      setFbPostingSlug(art.slug);
+      try {
+        const res = await adminFetch('/api/facebook/post', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            slug: art.slug,
+            title: art.title,
+            excerpt: art.excerpt,
+            category: art.category,
+            coverImageUrl: art.coverImageUrl,
+            force: alreadyPosted,
+            trigger: 'manual',
+          }),
+        });
+        const data = (await res.json().catch(() => ({}))) as {
+          ok?: boolean;
+          mode?: string;
+          postId?: string | null;
+          commentId?: string | null;
+          url?: string;
+          commentWarning?: string;
+          error?: string;
+        };
+        if (!res.ok || data.ok === false) {
+          showToast('err', data.error || 'Postarea pe Facebook a eșuat.');
+          return;
+        }
+        setFbPostedMap((prev) => ({
+          ...prev,
+          [art.slug]: {
+            mode: data.mode || 'graph',
+            postId: data.postId ?? null,
+            commentId: data.commentId ?? null,
+            url: data.url || `https://dolj24.com/articol/${art.slug}`,
+            postedAt: new Date().toISOString(),
+          },
+        }));
+        const extra = data.commentWarning ? ' (comentariul cu link a eșuat)' : '';
+        showToast(
+          'ok',
+          `${alreadyPosted ? 'Repostat' : 'Postat'} pe Facebook (${data.mode || 'ok'})${extra}.`
+        );
+      } catch {
+        showToast('err', 'Eroare de rețea la postarea pe Facebook.');
+      } finally {
+        setFbPostingSlug(null);
+      }
+    },
+    [fbPostedMap, showToast]
+  );
+
   const loadAllData = useCallback(async () => {
     if (!isAdmin) return;
     setBusy(true);
@@ -252,6 +316,7 @@ export default function AdminPage() {
         subSnap,
         admSnap,
         pushSnap,
+        fbCfgRes,
       ] = await Promise.all([
         adminFetch('/api/stats').then((r) => (r.ok ? r.json() : null)).catch(() => null),
         getDocs(collection(db, 'articles')),
@@ -264,9 +329,13 @@ export default function AdminPage() {
         getDocs(collection(db, 'subscribers')),
         getDocs(collection(db, 'admins')),
         getDocs(collection(db, 'pushNotifications')),
+        adminFetch('/api/facebook/config').then((r) => (r.ok ? r.json() : null)).catch(() => null),
       ]);
 
       if (statsRes) setStats(statsRes as StatsResponse);
+      if (fbCfgRes && typeof fbCfgRes === 'object' && 'postedMap' in fbCfgRes && fbCfgRes.postedMap) {
+        setFbPostedMap(fbCfgRes.postedMap as Record<string, FacebookPostedEntry>);
+      }
 
       const loadedArticles: ArticleRecord[] = artSnap.docs.map((d) => {
         const data = d.data() as Record<string, unknown>;
@@ -821,18 +890,47 @@ export default function AdminPage() {
       };
 
       await setDoc(doc(db, 'articles', editingArticle.id), payload);
+      let fbAutoError = '';
       if (payload.status === 'published') {
-        adminFetch('/api/facebook/post', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            slug: payload.slug,
-            title: payload.title,
-            excerpt: payload.excerpt,
-            category: payload.category,
-            coverImageUrl: payload.coverImageUrl,
-          }),
-        }).catch(() => {});
+        try {
+          const fbRes = await adminFetch('/api/facebook/post', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              slug: payload.slug,
+              title: payload.title,
+              excerpt: payload.excerpt,
+              category: payload.category,
+              coverImageUrl: payload.coverImageUrl,
+              trigger: 'auto',
+            }),
+          });
+          const fbJson = (await fbRes.json().catch(() => ({}))) as {
+            ok?: boolean;
+            skipped?: boolean;
+            mode?: string;
+            postId?: string | null;
+            commentId?: string | null;
+            url?: string;
+            error?: string;
+          };
+          if (!fbRes.ok || fbJson.ok === false) {
+            fbAutoError = fbJson.error || `HTTP ${fbRes.status}`;
+          } else if (!fbJson.skipped) {
+            setFbPostedMap((prev) => ({
+              ...prev,
+              [payload.slug]: {
+                mode: fbJson.mode || 'graph',
+                postId: fbJson.postId ?? null,
+                commentId: fbJson.commentId ?? null,
+                url: fbJson.url || `https://dolj24.com/articol/${payload.slug}`,
+                postedAt: new Date().toISOString(),
+              },
+            }));
+          }
+        } catch {
+          fbAutoError = 'Eroare de rețea către /api/facebook/post.';
+        }
         adminFetch('/api/cache/clear', { method: 'POST' }).catch(() => {});
         adminFetch('/api/indexnow', {
           method: 'POST',
@@ -887,8 +985,15 @@ export default function AdminPage() {
           createdAt: nowIso,
         });
         showToast(
-          'ok',
-          `Articol salvat și redirecționare 301 creată: /articol/${originalSlugBeforeEdit} → /articol/${cleanSlug}.`
+          fbAutoError ? 'err' : 'ok',
+          fbAutoError
+            ? `Articol salvat cu redirect 301, dar Facebook a eșuat: ${fbAutoError} (vezi tabul Facebook & Auto-Post).`
+            : `Articol salvat și redirecționare 301 creată: /articol/${originalSlugBeforeEdit} → /articol/${cleanSlug}.`
+        );
+      } else if (fbAutoError) {
+        showToast(
+          'err',
+          `Articol salvat în Firestore, dar Facebook a eșuat: ${fbAutoError} (vezi tabul Facebook & Auto-Post).`
         );
       } else if (autoPushSent) {
         showToast('ok', 'Articol publicat și notificare push trimisă automat abonaților.');
@@ -979,17 +1084,46 @@ export default function AdminPage() {
 
       if (publishNow) {
         await setDoc(doc(db, 'articles', newId), payload);
-        adminFetch('/api/facebook/post', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            slug: payload.slug,
-            title: payload.title,
-            excerpt: payload.excerpt,
-            category: payload.category,
-            coverImageUrl: payload.coverImageUrl,
-          }),
-        }).catch(() => {});
+        let fbImportError = '';
+        try {
+          const fbRes = await adminFetch('/api/facebook/post', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              slug: payload.slug,
+              title: payload.title,
+              excerpt: payload.excerpt,
+              category: payload.category,
+              coverImageUrl: payload.coverImageUrl,
+              trigger: 'auto',
+            }),
+          });
+          const fbJson = (await fbRes.json().catch(() => ({}))) as {
+            ok?: boolean;
+            skipped?: boolean;
+            mode?: string;
+            postId?: string | null;
+            commentId?: string | null;
+            url?: string;
+            error?: string;
+          };
+          if (!fbRes.ok || fbJson.ok === false) {
+            fbImportError = fbJson.error || `HTTP ${fbRes.status}`;
+          } else if (!fbJson.skipped) {
+            setFbPostedMap((prev) => ({
+              ...prev,
+              [payload.slug]: {
+                mode: fbJson.mode || 'graph',
+                postId: fbJson.postId ?? null,
+                commentId: fbJson.commentId ?? null,
+                url: fbJson.url || `https://dolj24.com/articol/${payload.slug}`,
+                postedAt: new Date().toISOString(),
+              },
+            }));
+          }
+        } catch {
+          fbImportError = 'Eroare de rețea către /api/facebook/post.';
+        }
         adminFetch('/api/cache/clear', { method: 'POST' }).catch(() => {});
         adminFetch('/api/indexnow', {
           method: 'POST',
@@ -1030,7 +1164,14 @@ export default function AdminPage() {
         setImportSource('');
         setImportImageUrl('');
         await loadAllData();
-        showToast('ok', 'Știrea a fost procesată și publicată: ' + payload.title);
+        if (fbImportError) {
+          showToast(
+            'err',
+            `Știrea a fost publicată (${payload.title}), dar Facebook a eșuat: ${fbImportError}`
+          );
+        } else {
+          showToast('ok', 'Știrea a fost procesată și publicată: ' + payload.title);
+        }
       } else {
         setOriginalSlugBeforeEdit('');
         setOriginalStatusBeforeEdit('draft');
@@ -1668,6 +1809,8 @@ export default function AdminPage() {
             { id: 'pages', label: `Pagini (${pages.length})`, icon: LayoutGrid },
             { id: 'navigation', label: 'Navigație & Categorii', icon: LayoutGrid },
             { id: 'settings', label: 'Ticker, Popup & Setări SEO', icon: Settings },
+            { id: 'poll', label: 'Sondajul zilei', icon: ListChecks },
+            { id: 'facebook', label: 'Facebook & Auto-Post', icon: Share2 },
             { id: 'push', label: `Notificări Push (${pushNotifications.length})`, icon: BellRing },
             {
               id: 'comments',
@@ -2413,6 +2556,30 @@ export default function AdminPage() {
                             >
                               Editează
                             </button>
+                            {art.status === 'published' && (
+                              <button
+                                type="button"
+                                disabled={fbPostingSlug === art.slug}
+                                onClick={() => handleManualFacebookPost(art)}
+                                title={
+                                  fbPostedMap[art.slug]
+                                    ? `Deja postat (${fbPostedMap[art.slug].mode}). Apasă pentru repostare.`
+                                    : 'Postează acest articol pe Facebook'
+                                }
+                                className={`px-2.5 py-1.5 text-xs font-semibold border cursor-pointer disabled:opacity-50 inline-flex items-center gap-1 ${
+                                  fbPostedMap[art.slug]
+                                    ? 'border-[var(--success)]/50 text-[var(--success)] hover:border-[var(--accent)]'
+                                    : 'border-[var(--border-hairline)] hover:border-[var(--accent)]'
+                                }`}
+                              >
+                                <Share2 className="w-3.5 h-3.5" />
+                                {fbPostingSlug === art.slug
+                                  ? '...'
+                                  : fbPostedMap[art.slug]
+                                  ? 'FB ✓'
+                                  : 'Postează FB'}
+                              </button>
+                            )}
                             <button
                               type="button"
                               onClick={() => handleToggleArticlePublish(art)}
@@ -3471,6 +3638,18 @@ export default function AdminPage() {
                 )}
               </div>
             </div>
+          )}
+
+          {/* TAB: POLL */}
+          {tab === 'poll' && <AdminPollManager showToast={showToast} />}
+
+          {/* TAB: FACEBOOK */}
+          {tab === 'facebook' && (
+            <AdminFacebookManager
+              articles={articles}
+              showToast={showToast}
+              onPostedMapChange={setFbPostedMap}
+            />
           )}
         </main>
       </div>

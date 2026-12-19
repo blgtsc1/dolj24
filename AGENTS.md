@@ -21,6 +21,9 @@ This document provides concise architectural context, commands, and invariants f
    - Every sensitive/mutating admin API route MUST call `requireAdmin(req)` before processing:
      - `/api/contact` (`GET`, `PATCH`, `DELETE`; `POST` is public for reader messages)
      - `/api/facebook/post` (`POST`)
+     - `/api/facebook/config` (`GET`, `PUT`, `DELETE`)
+     - `/api/facebook/test` (`POST`)
+     - `/api/poll` (`PUT`; `GET` and `POST` are public for reading/voting)
      - `/api/stats` (`GET`, `DELETE`; `/api/stats/public` is public)
      - `/api/videos` (`POST`; `GET` is public)
      - `/api/ai/import-url` (`POST`)

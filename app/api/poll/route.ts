@@ -1,5 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getActivePoll, voteInPoll } from '@/src/lib/pollStore';
+import { getActivePoll, savePoll, voteInPoll } from '@/src/lib/pollStore';
+import { requireAdmin } from '@/src/lib/adminAuth';
+
+export const dynamic = 'force-dynamic';
 
 const HEADERS = {
   'Cache-Control': 'no-store',
@@ -19,6 +22,14 @@ export async function POST(req: NextRequest) {
     const body = (await req.json().catch(() => ({}))) as { optionId?: unknown };
     const optionId = typeof body.optionId === 'string' ? body.optionId.trim() : '';
     const current = getActivePoll();
+
+    if (!current.active) {
+      return NextResponse.json(
+        { error: 'Sondajul nu este activ momentan.' },
+        { status: 400, headers: HEADERS }
+      );
+    }
+
     const cookieName = `dolj24_poll_${current.id}`;
     const existingVote = req.cookies.get(cookieName)?.value || null;
 
@@ -49,5 +60,60 @@ export async function POST(req: NextRequest) {
     return res;
   } catch {
     return NextResponse.json({ error: 'Eroare la înregistrarea votului' }, { status: 500, headers: HEADERS });
+  }
+}
+
+export async function PUT(req: NextRequest) {
+  const authResult = await requireAdmin(req);
+  if (!authResult.ok) return authResult.response;
+
+  try {
+    const body = (await req.json().catch(() => null)) as {
+      id?: unknown;
+      question?: unknown;
+      active?: unknown;
+      options?: unknown;
+      resetVotes?: unknown;
+      newSession?: unknown;
+    } | null;
+
+    if (!body || typeof body !== 'object') {
+      return NextResponse.json({ error: 'Date invalide pentru sondaj.' }, { status: 400, headers: HEADERS });
+    }
+
+    const optionsInput = Array.isArray(body.options)
+      ? body.options.map((item) => {
+          const obj = (item && typeof item === 'object' ? item : {}) as {
+            id?: unknown;
+            label?: unknown;
+            votes?: unknown;
+          };
+          return {
+            id: typeof obj.id === 'string' ? obj.id : undefined,
+            label: typeof obj.label === 'string' ? obj.label : '',
+            votes: typeof obj.votes === 'number' ? obj.votes : undefined,
+          };
+        })
+      : [];
+
+    const updated = savePoll({
+      id: typeof body.id === 'string' ? body.id : undefined,
+      question: typeof body.question === 'string' ? body.question : '',
+      active: typeof body.active === 'boolean' ? body.active : true,
+      options: optionsInput,
+      resetVotes: body.resetVotes === true,
+      newSession: body.newSession === true,
+    });
+
+    const totalVotes = updated.options.reduce((sum, o) => sum + o.votes, 0);
+    return NextResponse.json({ ok: true, poll: updated, totalVotes }, { headers: HEADERS });
+  } catch (err) {
+    const message = err instanceof Error ? err.message : 'Eroare la salvarea sondajului.';
+    const isValidation =
+      message.includes('Întrebarea') || message.includes('opțiuni');
+    return NextResponse.json(
+      { error: message },
+      { status: isValidation ? 400 : 500, headers: HEADERS }
+    );
   }
 }

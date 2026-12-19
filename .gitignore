@@ -36,6 +36,8 @@ data/ip-geo-cache.json
 data/analytics-real.json
 data/contact-messages.json
 data/fb-posted.json
+data/fb-config.json
+data/fb-log.json
 data/alerts-cache.json
 data/craiova-center-cache.json
 data/fuel-cache.json
