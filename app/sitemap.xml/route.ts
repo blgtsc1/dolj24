@@ -75,6 +75,27 @@ export async function GET() {
       changefreq: 'daily',
       priority: '0.7',
     },
+    {
+      loc: `${baseUrl}/anunturi`,
+      changefreq: 'hourly',
+      priority: '0.9',
+    },
+    {
+      loc: `${baseUrl}/comunitate`,
+      changefreq: 'hourly',
+      priority: '0.8',
+    },
+    {
+      loc: `${baseUrl}/comunitate/forum`,
+      changefreq: 'daily',
+      priority: '0.8',
+    },
+    {
+      loc: `${baseUrl}/arhiva`,
+      lastmod: articles[0]?.publishedAt,
+      changefreq: 'daily',
+      priority: '0.85',
+    },
   ];
 
   for (const cat of categories) {

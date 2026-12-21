@@ -258,7 +258,10 @@ export function AppProviders({
   }, []);
 
   const needsAuthRoute =
-    Boolean(pathname?.startsWith('/admin')) || Boolean(pathname?.startsWith('/login'));
+    Boolean(pathname?.startsWith('/admin')) ||
+    Boolean(pathname?.startsWith('/login')) ||
+    Boolean(pathname?.startsWith('/anunturi')) ||
+    Boolean(pathname?.startsWith('/comunitate'));
 
   useEffect(() => {
     let hadAuthSession = false;

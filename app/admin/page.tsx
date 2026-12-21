@@ -32,6 +32,7 @@ import {
   LogOut,
   Mail,
   MessageSquare,
+  MessagesSquare,
   Plus,
   RefreshCw,
   Save,
@@ -39,6 +40,7 @@ import {
   Settings,
   Share2,
   Shield,
+  Tag,
   Trash2,
   X,
 } from 'lucide-react';
@@ -66,6 +68,8 @@ import { THEME_OPTIONS, useAuth } from '@/components/ThemeAndProviders';
 import type { DailyPoint } from '@/components/AdminCharts';
 import { AdminPollManager } from '@/components/AdminPollManager';
 import { AdminFacebookManager } from '@/components/AdminFacebookManager';
+import { AdminListingsManager } from '@/components/AdminListingsManager';
+import { AdminCommunityManager } from '@/components/AdminCommunityManager';
 import type { FacebookPostedEntry } from '@/src/lib/facebookService';
 
 const AdminCharts = dynamic(
@@ -88,6 +92,8 @@ type AdminTab =
   | 'settings'
   | 'poll'
   | 'facebook'
+  | 'listings'
+  | 'community'
   | 'push'
   | 'comments'
   | 'subscribers';
@@ -1811,6 +1817,8 @@ export default function AdminPage() {
             { id: 'settings', label: 'Ticker, Popup & Setări SEO', icon: Settings },
             { id: 'poll', label: 'Sondajul zilei', icon: ListChecks },
             { id: 'facebook', label: 'Facebook & Auto-Post', icon: Share2 },
+            { id: 'listings', label: 'Anunțuri Dolj', icon: Tag },
+            { id: 'community', label: 'Chat Live & Forum', icon: MessagesSquare },
             { id: 'push', label: `Notificări Push (${pushNotifications.length})`, icon: BellRing },
             {
               id: 'comments',
@@ -3651,6 +3659,12 @@ export default function AdminPage() {
               onPostedMapChange={setFbPostedMap}
             />
           )}
+
+          {/* TAB: LISTINGS MODERATION */}
+          {tab === 'listings' && <AdminListingsManager showToast={showToast} />}
+
+          {/* TAB: CHAT & FORUM MODERATION */}
+          {tab === 'community' && <AdminCommunityManager showToast={showToast} />}
         </main>
       </div>
     </div>

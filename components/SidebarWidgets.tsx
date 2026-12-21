@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { FollowUsWidget } from './FollowUsWidget';
 import { FuelWidget } from './FuelWidget';
 import { DailyPollWidget } from './DailyPollWidget';
+import { HomeChatWidget } from './HomeChatWidget';
 import {
   ArrowDownRight,
   ArrowRight,
@@ -142,6 +143,7 @@ export function SidebarWidgets({
     <aside className="space-y-6" aria-label="Widgeturi informative">
       <FollowUsWidget />
       <DailyPollWidget />
+      {compactHome && <HomeChatWidget />}
       {/* 1. Vremea în Dolj (Craiova) */}
       {!compactHome && (
       <section className="border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5">

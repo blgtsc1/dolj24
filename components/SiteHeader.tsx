@@ -273,6 +273,62 @@ export function SiteHeader({
                 </li>
               );
             })}
+            {!navItems.some((n) => n.href === '/anunturi') && (
+              <li className="shrink-0">
+                <Link
+                  href="/anunturi"
+                  className={`font-display text-[17px] font-extrabold uppercase tracking-wide whitespace-nowrap transition-colors ${
+                    pathname?.startsWith('/anunturi')
+                      ? 'text-[var(--accent)] underline decoration-2 underline-offset-4'
+                      : 'text-[var(--text-primary)] hover:text-[var(--accent)]'
+                  }`}
+                >
+                  Anunțuri
+                </Link>
+              </li>
+            )}
+            {!navItems.some((n) => n.href === '/comunitate') && (
+              <li className="shrink-0">
+                <Link
+                  href="/comunitate"
+                  className={`font-display text-[17px] font-extrabold uppercase tracking-wide whitespace-nowrap transition-colors ${
+                    pathname === '/comunitate'
+                      ? 'text-[var(--accent)] underline decoration-2 underline-offset-4'
+                      : 'text-[var(--text-primary)] hover:text-[var(--accent)]'
+                  }`}
+                >
+                  Chat Live
+                </Link>
+              </li>
+            )}
+            {!navItems.some((n) => n.href === '/comunitate/forum') && (
+              <li className="shrink-0">
+                <Link
+                  href="/comunitate/forum"
+                  className={`font-display text-[17px] font-extrabold uppercase tracking-wide whitespace-nowrap transition-colors ${
+                    pathname?.startsWith('/comunitate/forum')
+                      ? 'text-[var(--accent)] underline decoration-2 underline-offset-4'
+                      : 'text-[var(--text-primary)] hover:text-[var(--accent)]'
+                  }`}
+                >
+                  Forum
+                </Link>
+              </li>
+            )}
+            {!navItems.some((n) => n.href === '/arhiva') && (
+              <li className="shrink-0">
+                <Link
+                  href="/arhiva"
+                  className={`font-display text-[17px] font-extrabold uppercase tracking-wide whitespace-nowrap transition-colors ${
+                    pathname === '/arhiva'
+                      ? 'text-[var(--accent)] underline decoration-2 underline-offset-4'
+                      : 'text-[var(--text-secondary)] hover:text-[var(--accent)]'
+                  }`}
+                >
+                  Arhivă
+                </Link>
+              </li>
+            )}
             <li className="shrink-0 hidden xl:block">
               <Link
                 href="/curs-valutar"
@@ -301,7 +357,7 @@ export function SiteHeader({
 
           {/* Mobile horizontal quick links */}
           <div className="flex md:hidden items-center gap-4 overflow-x-auto py-2.5 flex-1">
-            {navItems.slice(0, 6).map((item) => (
+            {navItems.slice(0, 5).map((item) => (
               <Link
                 key={item.id}
                 href={item.href}
@@ -312,6 +368,38 @@ export function SiteHeader({
                 {item.label}
               </Link>
             ))}
+            <Link
+              href="/anunturi"
+              className={`font-display text-base font-extrabold uppercase tracking-wide whitespace-nowrap ${
+                pathname?.startsWith('/anunturi') ? 'text-[var(--accent)]' : 'text-[var(--text-primary)]'
+              }`}
+            >
+              Anunțuri
+            </Link>
+            <Link
+              href="/comunitate"
+              className={`font-display text-base font-extrabold uppercase tracking-wide whitespace-nowrap ${
+                pathname === '/comunitate' ? 'text-[var(--accent)]' : 'text-[var(--text-primary)]'
+              }`}
+            >
+              Chat
+            </Link>
+            <Link
+              href="/comunitate/forum"
+              className={`font-display text-base font-extrabold uppercase tracking-wide whitespace-nowrap ${
+                pathname?.startsWith('/comunitate/forum') ? 'text-[var(--accent)]' : 'text-[var(--text-primary)]'
+              }`}
+            >
+              Forum
+            </Link>
+            <Link
+              href="/arhiva"
+              className={`font-display text-base font-extrabold uppercase tracking-wide whitespace-nowrap ${
+                pathname === '/arhiva' ? 'text-[var(--accent)]' : 'text-[var(--text-primary)]'
+              }`}
+            >
+              Arhivă
+            </Link>
           </div>
 
           {/* Right: Search Trigger */}
@@ -413,6 +501,18 @@ export function SiteHeader({
                   </Link>
                   <Link href="/util-dolj" onClick={() => setDrawerOpen(false)} className="px-3 py-2 border border-[var(--border-muted)] hover:border-[var(--accent)]">
                     Farmacii & Utile
+                  </Link>
+                  <Link href="/anunturi" onClick={() => setDrawerOpen(false)} className="px-3 py-2 border border-[var(--border-hairline)] font-bold hover:border-[var(--accent)]">
+                    Anunțuri Dolj
+                  </Link>
+                  <Link href="/comunitate" onClick={() => setDrawerOpen(false)} className="px-3 py-2 border border-[var(--border-hairline)] font-bold hover:border-[var(--accent)]">
+                    Chat Live
+                  </Link>
+                  <Link href="/comunitate/forum" onClick={() => setDrawerOpen(false)} className="px-3 py-2 border border-[var(--border-hairline)] font-bold hover:border-[var(--accent)]">
+                    Forum Discuții
+                  </Link>
+                  <Link href="/arhiva" onClick={() => setDrawerOpen(false)} className="px-3 py-2 border border-[var(--border-muted)] hover:border-[var(--accent)]">
+                    Arhivă Articole
                   </Link>
                   <Link href="/trimite-stire" onClick={() => setDrawerOpen(false)} className="px-3 py-2 border border-[var(--accent)] text-[var(--accent)]">
                     Trimite o știre

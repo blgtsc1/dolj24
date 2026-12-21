@@ -50,6 +50,26 @@ export function SiteFooter({ settings, categories, footerNav }: SiteFooterProps)
                 </li>
               ))}
               <li>
+                <Link href="/anunturi" className="inline-block py-1.5 hover:text-[var(--accent)] transition-colors">
+                  Anunțuri Dolj
+                </Link>
+              </li>
+              <li>
+                <Link href="/comunitate" className="inline-block py-1.5 hover:text-[var(--accent)] transition-colors">
+                  Chat Live
+                </Link>
+              </li>
+              <li>
+                <Link href="/comunitate/forum" className="inline-block py-1.5 hover:text-[var(--accent)] transition-colors">
+                  Forum
+                </Link>
+              </li>
+              <li>
+                <Link href="/arhiva" className="inline-block py-1.5 hover:text-[var(--accent)] transition-colors">
+                  Arhivă
+                </Link>
+              </li>
+              <li>
                 <a href="/sitemap.xml" className="inline-block py-1.5 hover:text-[var(--accent)] transition-colors">
                   Sitemap
                 </a>
@@ -203,6 +223,26 @@ export function SiteFooter({ settings, categories, footerNav }: SiteFooterProps)
               <li className="pt-2">
                 <Link href="/util-dolj" className="hover:text-[var(--accent)] transition-colors">
                   Farmacii Non-Stop & Numere Utile
+                </Link>
+              </li>
+              <li className="pt-2">
+                <Link href="/anunturi" className="hover:text-[var(--accent)] transition-colors font-semibold">
+                  Anunțuri Dolj
+                </Link>
+              </li>
+              <li className="pt-2">
+                <Link href="/comunitate" className="hover:text-[var(--accent)] transition-colors font-semibold">
+                  Chat Live Comunitate
+                </Link>
+              </li>
+              <li className="pt-2">
+                <Link href="/comunitate/forum" className="hover:text-[var(--accent)] transition-colors font-semibold">
+                  Forum Discuții
+                </Link>
+              </li>
+              <li className="pt-2">
+                <Link href="/arhiva" className="hover:text-[var(--accent)] transition-colors">
+                  Arhivă completă articole
                 </Link>
               </li>
               <li className="pt-2">

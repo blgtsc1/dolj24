@@ -12,8 +12,20 @@ export interface VerifiedAdmin {
   email: string;
 }
 
+export interface VerifiedUser {
+  uid: string;
+  email: string;
+  displayName: string;
+  photoUrl: string;
+  isAdmin: boolean;
+}
+
 export type AdminAuthResult =
   | { ok: true; admin: VerifiedAdmin }
+  | { ok: false; response: NextResponse };
+
+export type UserAuthResult =
+  | { ok: true; user: VerifiedUser }
   | { ok: false; response: NextResponse };
 
 function timingSafeEquals(a: string, b: string): boolean {
@@ -159,4 +171,112 @@ export async function requireAdmin(req: NextRequest): Promise<AdminAuthResult> {
       ),
     };
   }
+}
+
+export async function requireVerifiedUser(req: NextRequest): Promise<UserAuthResult> {
+  const authHeader = req.headers.get('authorization') || '';
+  const match = authHeader.match(/^Bearer\s+(.+)$/i);
+  const idToken = match?.[1]?.trim();
+
+  if (!idToken) {
+    return {
+      ok: false,
+      response: NextResponse.json(
+        { error: 'Autentifică-te pentru a efectua această acțiune.' },
+        { status: 401, headers: AUTH_ERROR_HEADERS }
+      ),
+    };
+  }
+
+  const apiKey = (process.env.FIREBASE_WEB_API_KEY || firebaseConfig.apiKey || '').trim();
+  if (!apiKey) {
+    return {
+      ok: false,
+      response: NextResponse.json(
+        { error: 'Configurație Firebase incompletă pe server.' },
+        { status: 500, headers: AUTH_ERROR_HEADERS }
+      ),
+    };
+  }
+
+  try {
+    const lookupRes = await fetch(
+      `https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${encodeURIComponent(apiKey)}`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ idToken }),
+        cache: 'no-store',
+        signal: AbortSignal.timeout(6000),
+      }
+    );
+
+    if (!lookupRes.ok) {
+      return {
+        ok: false,
+        response: NextResponse.json(
+          { error: 'Sesiune expirată sau invalidă. Autentifică-te din nou.' },
+          { status: 401, headers: AUTH_ERROR_HEADERS }
+        ),
+      };
+    }
+
+    const data = (await lookupRes.json()) as {
+      users?: Array<{
+        localId?: string;
+        email?: string;
+        displayName?: string;
+        photoUrl?: string;
+        emailVerified?: boolean;
+        disabled?: boolean;
+      }>;
+    };
+    const u = data.users?.[0];
+    const uid = u?.localId?.trim() || '';
+    const email = u?.email?.trim().toLowerCase() || '';
+
+    if (!uid || !email || u?.emailVerified !== true || u?.disabled === true) {
+      return {
+        ok: false,
+        response: NextResponse.json(
+          { error: 'Cont neverificat sau dezactivat.' },
+          { status: 403, headers: AUTH_ERROR_HEADERS }
+        ),
+      };
+    }
+
+    const fallbackName = email.split('@')[0]?.replace(/[._-]+/g, ' ') || 'Cititor Dolj24';
+    const displayName = (u?.displayName?.trim() || fallbackName).slice(0, 60);
+    const photoUrl = typeof u?.photoUrl === 'string' ? u.photoUrl.trim().slice(0, 500) : '';
+
+    const bootstrapEmail = getBootstrapAdminEmail();
+    let isAdmin = Boolean(bootstrapEmail && email === bootstrapEmail);
+    if (!isAdmin) {
+      const [byEmail, byUid] = await Promise.all([
+        checkFirestoreAdminDoc(email, idToken),
+        checkFirestoreAdminDoc(uid, idToken),
+      ]);
+      isAdmin = byEmail || byUid;
+    }
+
+    return {
+      ok: true,
+      user: { uid, email, displayName, photoUrl, isAdmin },
+    };
+  } catch {
+    return {
+      ok: false,
+      response: NextResponse.json(
+        { error: 'Nu am putut verifica sesiunea utilizatorului.' },
+        { status: 503, headers: AUTH_ERROR_HEADERS }
+      ),
+    };
+  }
+}
+
+export async function tryGetVerifiedUser(req: NextRequest): Promise<VerifiedUser | null> {
+  const authHeader = req.headers.get('authorization') || '';
+  if (!/^Bearer\s+.+/i.test(authHeader)) return null;
+  const res = await requireVerifiedUser(req);
+  return res.ok ? res.user : null;
 }
