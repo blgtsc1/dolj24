@@ -9,6 +9,15 @@ const nextConfig: NextConfig = {
     'aistudio.google.com',
     '127.0.0.1',
   ],
+  async redirects() {
+    return [
+      {
+        source: '/icon.png',
+        destination: '/icon-192.png',
+        permanent: true,
+      },
+    ];
+  },
   images: {
     unoptimized: true,
     remotePatterns: [
