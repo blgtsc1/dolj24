@@ -121,9 +121,14 @@ export default async function HomePage() {
   const websiteJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
-    name: settings.siteName,
+    '@id': `${baseUrl}/#website`,
+    name: (settings.siteName || 'Dolj24').trim(),
+    alternateName: ['Dolj24.com', 'dolj24.com', 'Dolj 24'],
     url: `${baseUrl}/`,
     inLanguage: 'ro-RO',
+    publisher: {
+      '@id': `${baseUrl}/#organization`,
+    },
     potentialAction: {
       '@type': 'SearchAction',
       target: `${baseUrl}/cautare?q={search_term_string}`,
