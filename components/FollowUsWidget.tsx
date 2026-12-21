@@ -93,7 +93,7 @@ export function FollowUsWidget() {
             aria-hidden="true"
           />
           <a
-            href="https://www.google.com/preferences/source?q=dolj24.com"
+            href="https://www.google.com/preferences/favorites?q=dolj24.com"
             target="_blank"
             rel="noopener noreferrer"
             className="relative z-10 w-full flex items-center gap-3 px-3.5 py-2.5 rounded-[6px] bg-[var(--bg-elevated)] text-xs text-[var(--text-primary)] font-medium"
