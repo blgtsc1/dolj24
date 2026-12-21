@@ -9,6 +9,8 @@ import { SidebarWidgets } from '@/components/SidebarWidgets';
 import { AiSummaryButton } from '@/components/AiSummaryButton';
 import { ListenArticleButton } from '@/components/ListenArticleButton';
 import { ShareButtons } from '@/components/ShareButtons';
+import { ArticleTagChips } from '@/components/ArticleTagChips';
+import { SocialCardDownloadButtons } from '@/components/SocialCardDownloadButtons';
 import { ArticleReactions } from '@/components/ArticleReactions';
 import { AuthorCard } from '@/components/AuthorCard';
 import { getArticleReactions } from '@/src/lib/reactionsStore';
@@ -358,20 +360,7 @@ export default async function ArticlePage({
             dangerouslySetInnerHTML={{ __html: safeBodyHtml }}
           />
 
-          {article.tags.length > 0 && (
-            <div className="mt-8 flex flex-wrap items-center gap-2 text-xs text-[var(--text-muted)]">
-              <span className="font-semibold text-[var(--text-primary)]">Etichete:</span>
-              {article.tags.map((tag) => (
-                <Link
-                  key={tag}
-                  href={`/cautare?q=${encodeURIComponent(tag)}`}
-                  className="px-2.5 py-1 border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--text-primary)] transition-colors"
-                >
-                  #{tag}
-                </Link>
-              ))}
-            </div>
-          )}
+          <ArticleTagChips tags={article.tags} />
 
           <ArticleReactions
             slug={article.slug}
@@ -381,25 +370,7 @@ export default async function ArticlePage({
 
           <AuthorCard />
 
-          <div className="my-5 p-3.5 border border-[var(--border-hairline)] bg-[var(--bg-surface)] flex flex-wrap items-center justify-between gap-2 text-xs">
-            <span className="font-semibold text-[var(--text-secondary)]">
-              Distribuie vizual pe Facebook / Instagram:
-            </span>
-            <div className="flex items-center gap-2">
-              <a
-                href={`/api/social-card/${article.slug}?format=square&download=1`}
-                className="px-2.5 py-1.5 font-bold bg-[var(--accent)] text-[var(--accent-contrast)] hover:opacity-90 transition-opacity"
-              >
-                Descarcă Card FB (1:1)
-              </a>
-              <a
-                href={`/api/social-card/${article.slug}?format=story&download=1`}
-                className="px-2.5 py-1.5 font-bold border border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--text-primary)] hover:border-[var(--accent)] transition-colors"
-              >
-                Descarcă Story (9:16)
-              </a>
-            </div>
-          </div>
+          <SocialCardDownloadButtons slug={article.slug} />
 
           <ShareButtons url={canonicalUrl} title={article.title} />
 
