@@ -51,6 +51,14 @@ export async function generateMetadata(): Promise<Metadata> {
 
   return {
     metadataBase: new URL(baseUrl),
+    applicationName: 'Dolj24',
+    icons: {
+      icon: [
+        { url: '/favicon.ico', sizes: '48x48', type: 'image/x-icon' },
+        { url: '/icon-192.png', sizes: '192x192', type: 'image/png' },
+      ],
+      shortcut: '/favicon.ico',
+    },
     title: {
       default: 'Dolj24 | Știri locale din Craiova și județul Dolj',
       template: '%s | Dolj24',
