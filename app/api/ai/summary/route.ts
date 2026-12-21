@@ -1,44 +1,11 @@
 import { GoogleGenAI, Type } from '@google/genai';
 import { NextRequest, NextResponse } from 'next/server';
+import { checkRateLimit } from '@/src/lib/rateLimit';
 
 const NOINDEX_HEADERS = {
   'X-Robots-Tag': 'noindex, nofollow',
   'Cache-Control': 'no-store',
 };
-
-const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000;
-const RATE_LIMIT_MAX_REQUESTS = 10;
-
-const globalRateStore = globalThis as unknown as {
-  __doljAiSummaryHits?: Map<string, number[]>;
-};
-
-function isRateLimited(clientKey: string): boolean {
-  if (!globalRateStore.__doljAiSummaryHits) {
-    globalRateStore.__doljAiSummaryHits = new Map<string, number[]>();
-  }
-  const store = globalRateStore.__doljAiSummaryHits;
-  const now = Date.now();
-  const windowStart = now - RATE_LIMIT_WINDOW_MS;
-  const recent = (store.get(clientKey) || []).filter((ts) => ts > windowStart);
-
-  if (recent.length >= RATE_LIMIT_MAX_REQUESTS) {
-    store.set(clientKey, recent);
-    return true;
-  }
-
-  recent.push(now);
-  store.set(clientKey, recent);
-
-  if (store.size > 1000) {
-    for (const [k, timestamps] of store.entries()) {
-      if (timestamps.every((ts) => ts <= windowStart)) {
-        store.delete(k);
-      }
-    }
-  }
-  return false;
-}
 
 function stripTags(html: string): string {
   return html
@@ -49,10 +16,7 @@ function stripTags(html: string): string {
 
 export async function POST(req: NextRequest) {
   try {
-    const forwarded = req.headers.get('x-forwarded-for') || '';
-    const clientIp =
-      req.headers.get('x-real-ip') || forwarded.split(',')[0]?.trim() || 'unknown';
-    if (isRateLimited(clientIp)) {
+    if (!checkRateLimit(req, 'ai-summary', 10, 10 * 60_000)) {
       return NextResponse.json(
         { error: 'Prea multe cereri de rezumat AI. Încearcă din nou peste câteva minute.' },
         { status: 429, headers: NOINDEX_HEADERS }
@@ -86,7 +50,7 @@ export async function POST(req: NextRequest) {
     });
 
     const response = await ai.models.generateContent({
-      model: 'gemini-4-hydrogen',
+      model: process.env.GEMINI_MODEL || 'gemini-2.5-flash',
       contents: `Rezumă următorul articol de presă în exact 3 puncte scurte, clare și obiective, în limba română corectă (cu diacritice). Nu inventa fapte care nu apar în text.
 
 Titlu: ${title}

@@ -3,9 +3,14 @@ import path from 'path';
 import sharp from 'sharp';
 import { NextRequest, NextResponse } from 'next/server';
 import { getArticleBySlug } from '@/src/lib/content';
+import { checkRateLimit } from '@/src/lib/rateLimit';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
+
+const socialCardCache = new Map<string, { buf: Buffer; ts: number }>();
+const SOCIAL_CACHE_TTL_MS = 60 * 60 * 1000;
+const SOCIAL_CACHE_MAX = 40;
 
 function escapeXml(str: string): string {
   return String(str || '')
@@ -71,6 +76,13 @@ export async function GET(
   req: NextRequest,
   context: { params: Promise<{ slug: string }> }
 ) {
+  if (!checkRateLimit(req, 'social-card', 20, 10 * 60_000)) {
+    return NextResponse.json(
+      { error: 'Prea multe cereri de generare card social.' },
+      { status: 429, headers: { 'X-Robots-Tag': 'noindex, nofollow' } }
+    );
+  }
+
   const { slug } = await context.params;
   const format = req.nextUrl.searchParams.get('format') === 'story' ? 'story' : 'square';
   const download = req.nextUrl.searchParams.get('download') === '1';
@@ -79,6 +91,21 @@ export async function GET(
   const article = result.article;
   if (!article) {
     return NextResponse.json({ error: 'Articol negăsit' }, { status: 404 });
+  }
+
+  const cacheKey = `${article.slug}:${format}`;
+  const cached = socialCardCache.get(cacheKey);
+  if (cached && Date.now() - cached.ts < SOCIAL_CACHE_TTL_MS) {
+    const cachedHeaders: Record<string, string> = {
+      'Content-Type': 'image/png',
+      'Cache-Control': 'public, max-age=3600, s-maxage=3600',
+      'X-Robots-Tag': 'noindex, nofollow',
+    };
+    if (download) {
+      const safeSlug = article.slug.replace(/[^a-z0-9-]/gi, '').slice(0, 60) || 'stire';
+      cachedHeaders['Content-Disposition'] = `attachment; filename="dolj24-${safeSlug}-${format}.png"`;
+    }
+    return new NextResponse(new Uint8Array(cached.buf), { status: 200, headers: cachedHeaders });
   }
 
   const W = 1080;
@@ -176,9 +203,15 @@ export async function GET(
     .png({ compressionLevel: 8 })
     .toBuffer();
 
+  if (socialCardCache.size >= SOCIAL_CACHE_MAX) {
+    const oldestKey = socialCardCache.keys().next().value;
+    if (oldestKey) socialCardCache.delete(oldestKey);
+  }
+  socialCardCache.set(cacheKey, { buf: pngBuffer, ts: Date.now() });
+
   const headers: Record<string, string> = {
     'Content-Type': 'image/png',
-    'Cache-Control': 'public, max-age=3600',
+    'Cache-Control': 'public, max-age=3600, s-maxage=3600',
     'X-Robots-Tag': 'noindex, nofollow',
   };
   if (download) {

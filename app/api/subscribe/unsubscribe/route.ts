@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getSubscriberTokenStore } from '@/src/lib/subscriberTokens';
+import { addContactMessage } from '@/src/lib/contactStore';
+import { checkRateLimit } from '@/src/lib/rateLimit';
 
 const NOINDEX_HEADERS = {
   'X-Robots-Tag': 'noindex, nofollow',
@@ -33,6 +35,12 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
+  if (!checkRateLimit(req, 'gdpr-unsubscribe', 5, 15 * 60_000)) {
+    return NextResponse.json(
+      { ok: false, error: 'Prea multe cereri într-un interval scurt.' },
+      { status: 429, headers: NOINDEX_HEADERS }
+    );
+  }
   const body = (await req.json().catch(() => ({}))) as { email?: unknown };
   const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
   if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
@@ -48,6 +56,17 @@ export async function POST(req: NextRequest) {
       store.delete(token);
     }
   }
+
+  // Forward GDPR deletion request to admin inbox so Firestore subscriber doc can be purged
+  try {
+    addContactMessage({
+      name: 'Solicitare GDPR automată',
+      email,
+      phone: '',
+      subject: '[GDPR] Solicitare dezabonare & ștergere date abonat',
+      message: `Utilizatorul cu adresa ${email} a solicitat dezabonarea și ștergerea datelor din Firestore /subscribers.`,
+    });
+  } catch {}
 
   return NextResponse.json(
     {

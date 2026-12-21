@@ -3,6 +3,12 @@
 import React, { useEffect, useState } from 'react';
 import { ThumbsDown, ThumbsUp } from 'lucide-react';
 
+function formatIntRo(n: number): string {
+  return Math.max(0, Math.floor(Number(n) || 0))
+    .toString()
+    .replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+}
+
 type VoteType = 'like' | 'dislike' | null;
 
 export function ArticleReactions({
@@ -79,7 +85,7 @@ export function ArticleReactions({
         >
           <ThumbsUp className="w-4 h-4" />
           <span>Like</span>
-          <span className="tabular-nums font-bold">({likes.toLocaleString('ro-RO')})</span>
+          <span className="tabular-nums font-bold">({formatIntRo(likes)})</span>
         </button>
 
         <button
@@ -95,7 +101,7 @@ export function ArticleReactions({
         >
           <ThumbsDown className="w-4 h-4" />
           <span>Dislike</span>
-          <span className="tabular-nums font-bold">({dislikes.toLocaleString('ro-RO')})</span>
+          <span className="tabular-nums font-bold">({formatIntRo(dislikes)})</span>
         </button>
       </div>
     </div>

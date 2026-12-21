@@ -4,6 +4,7 @@ import { doc, serverTimestamp, setDoc } from 'firebase/firestore';
 import { db } from '@/src/lib/firebase';
 
 import { getSubscriberTokenStore } from '@/src/lib/subscriberTokens';
+import { checkRateLimit } from '@/src/lib/rateLimit';
 
 const NOINDEX_HEADERS = {
   'X-Robots-Tag': 'noindex, nofollow',
@@ -13,6 +14,12 @@ const NOINDEX_HEADERS = {
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 export async function POST(req: NextRequest) {
+  if (!checkRateLimit(req, 'subscribe', 5, 15 * 60_000)) {
+    return NextResponse.json(
+      { error: 'Prea multe cereri de abonare. Încearcă din nou peste câteva minute.' },
+      { status: 429, headers: NOINDEX_HEADERS }
+    );
+  }
   try {
     const body = (await req.json()) as {
       email?: unknown;
@@ -67,17 +74,12 @@ export async function POST(req: NextRequest) {
       createdAt: Date.now(),
     });
 
-    const confirmUrl = `/api/subscribe/confirm?token=${confirmToken}`;
-    const unsubscribeUrl = `/api/subscribe/unsubscribe?token=${confirmToken}`;
-
     return NextResponse.json(
       {
         ok: true,
         status: 'pending',
         message:
-          'Cererea de abonare a fost înregistrată. Confirmă adresa de e-mail folosind linkul de activare de mai jos (double opt-in).',
-        confirmUrl,
-        unsubscribeUrl,
+          'Cererea de abonare a fost înregistrată. Adresa ta va fi activată după confirmarea în redacție (conform politicii GDPR).',
       },
       { status: 200, headers: NOINDEX_HEADERS }
     );

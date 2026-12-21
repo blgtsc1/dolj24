@@ -80,7 +80,6 @@ export async function generateMetadata(): Promise<Metadata> {
       },
     },
     alternates: {
-      canonical: `${baseUrl}/`,
       types: {
         'application/rss+xml': `${baseUrl}/rss.xml`,
       },
@@ -131,7 +130,7 @@ export default async function RootLayout({
 
   const initialTheme = 'urban' as const;
   const themeInitScript = `(function(){try{var t=localStorage.getItem('dolj24_theme_v2');if(t==='urban'||t==='intunecata'||t==='oceanica'||t==='naturala'||t==='aurie'){document.documentElement.dataset.theme=t;}}catch(e){}})();`;
-  const oneSignalInitScript = `window.OneSignalDeferred=window.OneSignalDeferred||[];OneSignalDeferred.push(async function(OneSignal){if(window.__dolj24OneSignalInit)return;window.__dolj24OneSignalInit=true;try{await OneSignal.init({appId:${JSON.stringify(oneSignalAppId)},allowLocalhostAsSecureOrigin:true});}catch(e){console.warn('[OneSignal]',e);}});`;
+  const oneSignalInitScript = `(function(){try{if(!window.isSecureContext||!('serviceWorker' in navigator)||!('Notification' in window))return;var h=window.location.hostname;if(h!=='dolj24.com'&&h!=='www.dolj24.com'&&h!=='localhost'&&h!=='127.0.0.1')return;window.OneSignalDeferred=window.OneSignalDeferred||[];window.OneSignalDeferred.push(async function(OneSignal){if(window.__dolj24OneSignalInit)return;window.__dolj24OneSignalInit=true;try{await OneSignal.init({appId:${JSON.stringify(oneSignalAppId)},allowLocalhostAsSecureOrigin:true});}catch(_){}});}catch(_){}})();`;
 
   return (
     <html

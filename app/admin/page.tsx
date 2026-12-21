@@ -1951,7 +1951,7 @@ export default function AdminPage() {
                           <a
                             href={`/api/social-card/${art.slug}?format=square&download=1`}
                             target="_blank"
-                            rel="noopener noreferrer"
+                            rel="nofollow noopener noreferrer"
                             title="Descarcă card Facebook / Instagram (1080×1080)"
                             className="px-2 py-1 text-[11px] font-semibold border border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors"
                           >
@@ -1960,7 +1960,7 @@ export default function AdminPage() {
                           <a
                             href={`/api/social-card/${art.slug}?format=story&download=1`}
                             target="_blank"
-                            rel="noopener noreferrer"
+                            rel="nofollow noopener noreferrer"
                             title="Descarcă Story / Reels (1080×1920)"
                             className="px-2 py-1 text-[11px] font-semibold border border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors"
                           >

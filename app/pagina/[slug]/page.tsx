@@ -38,9 +38,11 @@ export async function generateMetadata({
   }
 
   const settings = await getSiteSettings();
+  const baseUrl = getCanonicalBaseUrl(settings.siteUrl);
   const canonical = buildCanonicalUrl(`/pagina/${page.slug}`, settings.siteUrl);
   const title = buildSeoTitle(page.metaTitle || page.title);
   const description = buildMetaDescription(page.metaDescription, '', page.body);
+  const ogImage = `${baseUrl}/media/dolj-craiova-center.jpg`;
 
   return {
     title: { absolute: title },
@@ -53,11 +55,13 @@ export async function generateMetadata({
       title,
       description,
       url: canonical,
+      images: [{ url: ogImage, width: 1280, height: 720, alt: title }],
     },
     twitter: {
-      card: 'summary',
+      card: 'summary_large_image',
       title,
       description,
+      images: [ogImage],
     },
   };
 }

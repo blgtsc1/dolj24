@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAdmin, requireVerifiedUser, tryGetVerifiedUser } from '@/src/lib/adminAuth';
+import { checkRateLimit } from '@/src/lib/rateLimit';
 import {
   adminUpdateListing,
   deleteListing,
@@ -48,6 +49,12 @@ export async function PATCH(
 
   try {
     if (action === 'report') {
+      if (!checkRateLimit(req, 'listing-report', 5, 15 * 60_000)) {
+        return NextResponse.json(
+          { error: 'Prea multe raportări într-un interval scurt.' },
+          { status: 429, headers: HEADERS }
+        );
+      }
       const viewer = await tryGetVerifiedUser(req);
       reportListing(id, typeof body.reason === 'string' ? body.reason : '', viewer?.uid);
       return NextResponse.json(

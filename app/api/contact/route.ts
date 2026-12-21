@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAdmin } from '@/src/lib/adminAuth';
+import { checkRateLimit } from '@/src/lib/rateLimit';
 import {
   addContactMessage,
   deleteContactMessage,
@@ -24,6 +25,12 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
+  if (!checkRateLimit(req, 'contact', 5, 15 * 60_000)) {
+    return NextResponse.json(
+      { error: 'Prea multe mesaje trimise. Încearcă din nou peste câteva minute.' },
+      { status: 429, headers: NOINDEX_HEADERS }
+    );
+  }
   try {
     const body = (await req.json().catch(() => ({}))) as Record<string, unknown>;
 

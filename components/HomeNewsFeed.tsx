@@ -16,16 +16,49 @@ interface CategoryItem {
 }
 
 const PAGE_SIZE = 10;
+const RO_SHORT_MONTHS = [
+  'ian.',
+  'feb.',
+  'mar.',
+  'apr.',
+  'mai',
+  'iun.',
+  'iul.',
+  'aug.',
+  'sep.',
+  'oct.',
+  'nov.',
+  'dec.',
+] as const;
+
+export type HomeFeedArticleItem = Pick<
+  ArticleRecord,
+  | 'slug'
+  | 'title'
+  | 'excerpt'
+  | 'category'
+  | 'categorySlug'
+  | 'coverImageUrl'
+  | 'coverImageAlt'
+  | 'authorName'
+  | 'publishedAt'
+>;
 
 function formatRoDateTime(iso: string): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return '';
-  return new Intl.DateTimeFormat('ro-RO', {
+  // Deterministic SSR + browser formatting (avoids Node vs browser ICU mismatch -> React #418)
+  const parts = new Intl.DateTimeFormat('en-CA', {
     timeZone: 'Europe/Bucharest',
-    day: 'numeric',
-    month: 'short',
     year: 'numeric',
-  }).format(d);
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(d);
+  const year = parts.find((p) => p.type === 'year')?.value || '';
+  const monthIdx = Number(parts.find((p) => p.type === 'month')?.value || '1') - 1;
+  const day = Number(parts.find((p) => p.type === 'day')?.value || '1');
+  const monthLabel = RO_SHORT_MONTHS[monthIdx] || '';
+  return `${day} ${monthLabel} ${year}`;
 }
 
 function getPageNumbers(current: number, total: number): Array<number | 'ellipsis'> {
@@ -47,7 +80,7 @@ export function HomeNewsFeed({
   articles,
   categories,
 }: {
-  articles: ArticleRecord[];
+  articles: HomeFeedArticleItem[];
   categories: CategoryItem[];
 }) {
   const [selectedCat, setSelectedCat] = useState<string>('all');

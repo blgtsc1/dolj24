@@ -3,6 +3,12 @@
 import React, { useEffect, useState } from 'react';
 import { Eye } from 'lucide-react';
 
+function formatIntRo(n: number): string {
+  return Math.max(0, Math.floor(Number(n) || 0))
+    .toString()
+    .replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+}
+
 export function ArticleViewCounter({
   slug,
   initialViews,
@@ -39,7 +45,7 @@ export function ArticleViewCounter({
     <span className="inline-flex items-center gap-1" title="Vizualizări reale">
       <Eye className="w-3.5 h-3.5" />
       <span>
-        {views.toLocaleString('ro-RO')} {views === 1 ? 'vizualizare' : 'vizualizări'}
+        {formatIntRo(views)} {views === 1 ? 'vizualizare' : 'vizualizări'}
       </span>
     </span>
   );

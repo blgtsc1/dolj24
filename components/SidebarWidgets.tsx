@@ -77,6 +77,7 @@ export function SidebarWidgets({
 
   useEffect(() => {
     let active = true;
+    let goldInterval: number | undefined;
     // Load widgets strictly after initial content render to keep LCP/Core Web Vitals fast
     const startTimer = window.setTimeout(() => {
       if (!compactHome) {
@@ -114,8 +115,8 @@ export function SidebarWidgets({
           .catch(() => {});
       }
 
-      if (!compactHome) {
-        const goldInterval = window.setInterval(() => {
+      if (!compactHome && active) {
+        goldInterval = window.setInterval(() => {
           fetch('/api/widgets/gold')
             .then((r) => (r.ok ? r.json() : null))
             .then((d: GoldPayload | null) => {
@@ -123,13 +124,15 @@ export function SidebarWidgets({
             })
             .catch(() => {});
         }, 60_000);
-        return () => window.clearInterval(goldInterval);
       }
     }, 150);
 
     return () => {
       active = false;
       window.clearTimeout(startTimer);
+      if (goldInterval !== undefined) {
+        window.clearInterval(goldInterval);
+      }
     };
   }, [showSport, compactHome]);
 

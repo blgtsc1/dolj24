@@ -15,9 +15,14 @@ import { ArticleReactions } from '@/components/ArticleReactions';
 import { AuthorCard } from '@/components/AuthorCard';
 import { getArticleReactions } from '@/src/lib/reactionsStore';
 import { CommentsSection } from '@/components/CommentsSection';
+import nextDynamic from 'next/dynamic';
 import { ArticleViewCounter } from '@/components/ArticleViewCounter';
-import { ArticleVideoPlayer } from '@/components/ArticleVideoPlayer';
 import { getAllArticleVideos } from '@/src/lib/videoStore';
+
+const ArticleVideoPlayer = nextDynamic(
+  () => import('@/components/ArticleVideoPlayer').then((m) => m.ArticleVideoPlayer),
+  { ssr: true }
+);
 import { getArticleViewCount } from '@/src/lib/analyticsStore';
 import {
   getArticleBySlug,
@@ -168,10 +173,15 @@ export default async function ArticlePage({
   const authorName = normalizeAuthorName(article.authorName);
   const plainWords = article.body.replace(/<[^>]*>/g, ' ').trim().split(/\s+/).filter(Boolean).length;
 
+  const cleanHeadline =
+    article.title.length <= 110
+      ? article.title
+      : `${article.title.slice(0, 108).replace(/\s+\S*$/, '').trim()}…`;
+
   const newsArticleJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'NewsArticle',
-    headline: article.title.slice(0, 110),
+    headline: cleanHeadline,
     description: buildMetaDescription(
       article.metaDescription,
       article.excerpt,

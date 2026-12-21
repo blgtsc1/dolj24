@@ -41,38 +41,6 @@ export function FollowUsWidget() {
       aria-label="Urmărește Dolj24"
       className="border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 space-y-4"
     >
-      <style>{`
-        @keyframes google-aura-gpu {
-          0%, 100% {
-            opacity: 0.45;
-            transform: scale(0.99);
-          }
-          50% {
-            opacity: 0.95;
-            transform: scale(1.03);
-          }
-        }
-        @keyframes google-border-spin {
-          0% {
-            transform: rotate(0deg);
-          }
-          100% {
-            transform: rotate(360deg);
-          }
-        }
-        .google-aura-layer {
-          background: linear-gradient(90deg, #4285F4, #34A853, #FBBC05, #EA4335);
-          filter: blur(10px);
-          will-change: transform, opacity;
-          animation: google-aura-gpu 2.2s ease-in-out infinite;
-        }
-        .google-glow-ring {
-          background: conic-gradient(from 0deg, #4285F4, #34A853, #FBBC05, #EA4335, #4285F4);
-          will-change: transform;
-          animation: google-border-spin 3.5s linear infinite;
-        }
-      `}</style>
-
       <div className="flex items-center gap-2.5">
         <span className="h-0.5 w-5 bg-[var(--accent)]" aria-hidden="true" />
         <h3 className="text-xs font-extrabold uppercase tracking-wider text-[var(--text-primary)]">

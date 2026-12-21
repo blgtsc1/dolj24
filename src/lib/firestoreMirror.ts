@@ -297,7 +297,7 @@ export async function syncFirestoreMirror(options?: { force?: boolean }): Promis
 
     try {
       const snap = await getDocs(
-        query(collection(db, 'articles'), where('status', '==', 'published'), limit(150))
+        query(collection(db, 'articles'), where('status', '==', 'published'), limit(2000))
       );
       const items = snap.docs.map((d) =>
         mapArticleDoc(d.id, d.data() as Record<string, unknown>)

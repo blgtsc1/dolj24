@@ -1,11 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { tryGetVerifiedUser } from '@/src/lib/adminAuth';
 import { heartbeatPresence, isValidChatRoom } from '@/src/lib/chatStore';
+import { checkRateLimit } from '@/src/lib/rateLimit';
 import type { ChatRoomId } from '@/src/lib/communityShared';
 
 export const dynamic = 'force-dynamic';
 
 export async function POST(req: NextRequest) {
+  if (!checkRateLimit(req, 'chat-presence', 25, 60_000)) {
+    return NextResponse.json({ ok: true, onlineUsers: [] }, { status: 429 });
+  }
   const user = await tryGetVerifiedUser(req);
   const body = (await req.json().catch(() => ({}))) as {
     room?: unknown;

@@ -45,6 +45,7 @@ export async function generateMetadata({
 
   const pageNum = Math.max(1, Number(sp?.pagina || '1') || 1);
   const settings = await getSiteSettings();
+  const baseUrl = getCanonicalBaseUrl(settings.siteUrl);
   const baseCanonical = buildCanonicalUrl(`/categorie/${category.slug}`, settings.siteUrl);
   const canonical = pageNum > 1 ? `${baseCanonical}?pagina=${pageNum}` : baseCanonical;
   const baseTitle = category.metaTitle || `Știri ${category.name} Craiova și Dolj`;
@@ -54,6 +55,7 @@ export async function generateMetadata({
     category.intro,
     `Ultimele articole din categoria ${category.name} pentru Craiova și județul Dolj pe Dolj24.`
   );
+  const ogImage = `${baseUrl}/media/dolj-craiova-center.jpg`;
 
   return {
     title: { absolute: title },
@@ -66,11 +68,13 @@ export async function generateMetadata({
       title,
       description,
       url: canonical,
+      images: [{ url: ogImage, width: 1280, height: 720, alt: title }],
     },
     twitter: {
       card: 'summary_large_image',
       title,
       description,
+      images: [ogImage],
     },
   };
 }

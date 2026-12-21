@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Autentificare Redacție | Dolj24',
+  title: { absolute: 'Autentificare Redacție | Dolj24' },
   robots: {
     index: false,
     follow: false,

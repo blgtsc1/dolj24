@@ -435,6 +435,16 @@ function enrichGeoAsync(store: AnalyticsState, ip: string, dateKey: string): voi
     });
 }
 
+function hashAnonVisitor(rawIp: string, dateKey: string): string {
+  const salt = process.env.ADMIN_API_SECRET || 'dolj24-gdpr-daily-salt';
+  const digest = crypto
+    .createHash('sha256')
+    .update(`${dateKey}:${salt}:${rawIp}`)
+    .digest('hex')
+    .slice(0, 14);
+  return `anon_${digest}`;
+}
+
 export function trackVisit(params: {
   ip: string;
   userAgent: string;
@@ -459,19 +469,21 @@ export function trackVisit(params: {
     return { counted: false, reason: 'bot' };
   }
 
-  const ip = normalizeIp(params.ip);
+  const rawIp = normalizeIp(params.ip);
   const store = getStore();
   const now = Date.now();
   const dateKey = getTodayKey();
+  // GDPR-compliant: never store raw visitor IP or transmit it to unencrypted external geo APIs
+  const anonId = hashAnonVisitor(rawIp, dateKey);
 
   // Actualizează mereu prezența "Online acum"
-  store.activeIps.set(ip, now);
+  store.activeIps.set(anonId, now);
 
   const pathMatch = cleanPath.match(/^\/articol\/([a-z0-9-]+)/i);
   const slug = (params.articleSlug?.trim() || pathMatch?.[1] || '').toLowerCase();
 
-  // Cooldown 15 secunde pe același IP + aceeași pagină (evită dublarea la re-render/F5 rapid)
-  const hitKey = `${ip}:${slug || cleanPath}`;
+  // Cooldown 15 secunde pe același vizitator anonimizat + aceeași pagină
+  const hitKey = `${anonId}:${slug || cleanPath}`;
   const lastHit = store.recentHits.get(hitKey) || 0;
   if (now - lastHit < 15_000) {
     return {
@@ -498,29 +510,11 @@ export function trackVisit(params: {
   const source = parseSource(params.referrer || '');
 
   bucket.pageViews += 1;
-  bucket.uniqueIps.add(ip);
+  bucket.uniqueIps.add(anonId);
   inc(bucket.sources, source);
   inc(bucket.devices, device);
   inc(bucket.browsers, browser);
   inc(bucket.pages, cleanPath);
-
-  const cachedGeo = store.geoCache.get(ip);
-  if (cachedGeo) {
-    const cityLabel = cachedGeo.city
-      ? cachedGeo.region && cachedGeo.region !== cachedGeo.city
-        ? `${cachedGeo.city}, ${cachedGeo.region}`
-        : `${cachedGeo.city}, ${cachedGeo.countryCode}`
-      : cachedGeo.region || cachedGeo.country;
-    const regionLabel = cachedGeo.region
-      ? `${cachedGeo.region}, ${cachedGeo.countryCode}`
-      : cachedGeo.country;
-    const countryLabel = `${cachedGeo.country} (${cachedGeo.countryCode})`;
-    inc(bucket.cities, cityLabel);
-    inc(bucket.regions, regionLabel);
-    inc(bucket.countries, countryLabel);
-  } else {
-    enrichGeoAsync(store, ip, dateKey);
-  }
 
   let articleTotal: number | undefined;
   if (slug && /^[a-z0-9-]+$/.test(slug)) {
@@ -533,13 +527,13 @@ export function trackVisit(params: {
     id: `${now.toString(36)}-${crypto.randomBytes(2).toString('hex')}`,
     timestamp: new Date(now).toISOString(),
     timeHHMM: formatRoTime(new Date(now)),
-    ip,
+    ip: anonId,
     path: cleanPath,
-    country: cachedGeo?.country || 'Se detectează...',
-    countryCode: cachedGeo?.countryCode || '',
-    region: cachedGeo?.region || '',
-    city: cachedGeo?.city || '',
-    isp: cachedGeo?.isp || '',
+    country: 'Anonimizat (GDPR)',
+    countryCode: 'RO',
+    region: '',
+    city: '',
+    isp: '',
     device,
     os,
     browser,

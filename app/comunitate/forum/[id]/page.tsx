@@ -15,9 +15,14 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { id } = await params;
   const topic = getForumTopicById(id);
-  if (!topic) return { title: 'Subiect inexistent' };
+  if (!topic) {
+    return {
+      title: 'Subiect inexistent',
+      robots: { index: false, follow: false },
+    };
+  }
   return {
-    title: `${topic.title} | Forum Dolj24`,
+    title: { absolute: `${topic.title} | Forum Dolj24` },
     description: topic.excerpt,
     alternates: {
       canonical: buildCanonicalUrl(`/comunitate/forum/${topic.id}`),

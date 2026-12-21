@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getActivePoll, savePoll, voteInPoll } from '@/src/lib/pollStore';
 import { requireAdmin } from '@/src/lib/adminAuth';
+import { checkRateLimit } from '@/src/lib/rateLimit';
 
 export const dynamic = 'force-dynamic';
 
@@ -37,6 +38,14 @@ export async function POST(req: NextRequest) {
       const totalVotes = current.options.reduce((sum, o) => sum + o.votes, 0);
       return NextResponse.json(
         { poll: current, totalVotes, votedOptionId: existingVote, alreadyVoted: true },
+        { headers: HEADERS }
+      );
+    }
+
+    if (!checkRateLimit(req, `poll-vote:${current.id}`, 2, 24 * 60 * 60_000)) {
+      const totalVotes = current.options.reduce((sum, o) => sum + o.votes, 0);
+      return NextResponse.json(
+        { poll: current, totalVotes, votedOptionId: optionId, alreadyVoted: true },
         { headers: HEADERS }
       );
     }

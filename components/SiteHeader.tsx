@@ -254,30 +254,32 @@ export function SiteHeader({
             <span>Toate</span>
           </button>
 
-          {/* Center: Condensed Bold Uppercase Category & Utility Links */}
-          <ul className="hidden md:flex items-center justify-center flex-wrap gap-x-5 gap-y-1 py-2">
-            {navItems.map((item) => {
-              const active = pathname === item.href;
-              return (
-                <li key={item.id} className="shrink-0">
-                  <Link
-                    href={item.href}
-                    className={`font-display text-[17px] font-extrabold uppercase tracking-wide whitespace-nowrap transition-colors ${
-                      active
-                        ? 'text-[var(--accent)] underline decoration-2 underline-offset-4'
-                        : 'text-[var(--text-primary)] hover:text-[var(--accent)]'
-                    }`}
-                  >
-                    {item.label}
-                  </Link>
-                </li>
-              );
-            })}
+          {/* Center: Condensed Bold Uppercase Category & Utility Links (single clean row at 1280px) */}
+          <ul className="hidden md:flex items-center justify-center flex-wrap gap-x-4 gap-y-1 py-2">
+            {navItems
+              .filter((item) => item.href !== '/contact')
+              .map((item) => {
+                const active = pathname === item.href;
+                return (
+                  <li key={item.id} className="shrink-0">
+                    <Link
+                      href={item.href}
+                      className={`font-display text-[15px] xl:text-[16px] font-extrabold uppercase tracking-wide whitespace-nowrap transition-colors ${
+                        active
+                          ? 'text-[var(--accent)] underline decoration-2 underline-offset-4'
+                          : 'text-[var(--text-primary)] hover:text-[var(--accent)]'
+                      }`}
+                    >
+                      {item.label}
+                    </Link>
+                  </li>
+                );
+              })}
             {!navItems.some((n) => n.href === '/anunturi') && (
               <li className="shrink-0">
                 <Link
                   href="/anunturi"
-                  className={`font-display text-[17px] font-extrabold uppercase tracking-wide whitespace-nowrap transition-colors ${
+                  className={`font-display text-[15px] xl:text-[16px] font-extrabold uppercase tracking-wide whitespace-nowrap transition-colors ${
                     pathname?.startsWith('/anunturi')
                       ? 'text-[var(--accent)] underline decoration-2 underline-offset-4'
                       : 'text-[var(--text-primary)] hover:text-[var(--accent)]'
@@ -291,7 +293,7 @@ export function SiteHeader({
               <li className="shrink-0">
                 <Link
                   href="/comunitate"
-                  className={`font-display text-[17px] font-extrabold uppercase tracking-wide whitespace-nowrap transition-colors ${
+                  className={`font-display text-[15px] xl:text-[16px] font-extrabold uppercase tracking-wide whitespace-nowrap transition-colors ${
                     pathname === '/comunitate'
                       ? 'text-[var(--accent)] underline decoration-2 underline-offset-4'
                       : 'text-[var(--text-primary)] hover:text-[var(--accent)]'
@@ -305,7 +307,7 @@ export function SiteHeader({
               <li className="shrink-0">
                 <Link
                   href="/comunitate/forum"
-                  className={`font-display text-[17px] font-extrabold uppercase tracking-wide whitespace-nowrap transition-colors ${
+                  className={`font-display text-[15px] xl:text-[16px] font-extrabold uppercase tracking-wide whitespace-nowrap transition-colors ${
                     pathname?.startsWith('/comunitate/forum')
                       ? 'text-[var(--accent)] underline decoration-2 underline-offset-4'
                       : 'text-[var(--text-primary)] hover:text-[var(--accent)]'
@@ -319,7 +321,7 @@ export function SiteHeader({
               <li className="shrink-0">
                 <Link
                   href="/arhiva"
-                  className={`font-display text-[17px] font-extrabold uppercase tracking-wide whitespace-nowrap transition-colors ${
+                  className={`font-display text-[15px] xl:text-[16px] font-extrabold uppercase tracking-wide whitespace-nowrap transition-colors ${
                     pathname === '/arhiva'
                       ? 'text-[var(--accent)] underline decoration-2 underline-offset-4'
                       : 'text-[var(--text-secondary)] hover:text-[var(--accent)]'
@@ -329,10 +331,10 @@ export function SiteHeader({
                 </Link>
               </li>
             )}
-            <li className="shrink-0 hidden xl:block">
+            <li className="shrink-0 hidden 2xl:block">
               <Link
                 href="/curs-valutar"
-                className={`font-display text-[17px] font-extrabold uppercase tracking-wide whitespace-nowrap transition-colors ${
+                className={`font-display text-[15px] xl:text-[16px] font-extrabold uppercase tracking-wide whitespace-nowrap transition-colors ${
                   pathname === '/curs-valutar'
                     ? 'text-[var(--accent)]'
                     : 'text-[var(--text-secondary)] hover:text-[var(--accent)]'
@@ -341,10 +343,10 @@ export function SiteHeader({
                 Curs BNR
               </Link>
             </li>
-            <li className="shrink-0 hidden xl:block">
+            <li className="shrink-0 hidden 2xl:block">
               <Link
                 href="/alerte-dolj"
-                className={`font-display text-[17px] font-extrabold uppercase tracking-wide whitespace-nowrap transition-colors ${
+                className={`font-display text-[15px] xl:text-[16px] font-extrabold uppercase tracking-wide whitespace-nowrap transition-colors ${
                   pathname === '/alerte-dolj'
                     ? 'text-[var(--accent)]'
                     : 'text-[var(--text-secondary)] hover:text-[var(--accent)]'

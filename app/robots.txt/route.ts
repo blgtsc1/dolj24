@@ -7,6 +7,8 @@ export const dynamic = 'force-dynamic';
 const SHARED_RULES = `Allow: /
 Allow: /llms.txt
 Allow: /api/news-image/
+Allow: /api/author-photo
+Allow: /api/listings/image/
 Disallow: /admin
 Disallow: /login
 Disallow: /api/

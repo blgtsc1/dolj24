@@ -4,6 +4,7 @@ import path from 'path';
 import sharp from 'sharp';
 import { NextRequest, NextResponse } from 'next/server';
 import { addContactMessage } from '@/src/lib/contactStore';
+import { checkRateLimit } from '@/src/lib/rateLimit';
 
 const HEADERS = {
   'X-Robots-Tag': 'noindex, nofollow',
@@ -13,6 +14,12 @@ const HEADERS = {
 const NEWS_IMG_DIR = path.join(process.cwd(), 'data', 'news-images');
 
 export async function POST(req: NextRequest) {
+  if (!checkRateLimit(req, 'tips', 4, 15 * 60_000)) {
+    return NextResponse.json(
+      { error: 'Prea multe trimiteri într-un interval scurt. Încearcă din nou peste câteva minute.' },
+      { status: 429, headers: HEADERS }
+    );
+  }
   try {
     const form = await req.formData();
 

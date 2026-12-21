@@ -6,6 +6,8 @@ import {
   getSiteSettings,
 } from '@/src/lib/content';
 import { getCanonicalBaseUrl } from '@/src/lib/slugify';
+import { queryPublicListings } from '@/src/lib/listingsStore';
+import { listForumTopics } from '@/src/lib/forumStore';
 
 export const dynamic = 'force-dynamic';
 
@@ -96,6 +98,11 @@ export async function GET() {
       changefreq: 'daily',
       priority: '0.85',
     },
+    {
+      loc: `${baseUrl}/contact`,
+      changefreq: 'monthly',
+      priority: '0.6',
+    },
   ];
 
   for (const cat of categories) {
@@ -129,6 +136,30 @@ export async function GET() {
       priority: '0.5',
     });
   }
+
+  try {
+    const { items: publicListings } = queryPublicListings({ limit: 36, page: 1 });
+    for (const listing of publicListings) {
+      urls.push({
+        loc: `${baseUrl}/anunturi/${listing.id}`,
+        lastmod: listing.updatedAt || listing.createdAt,
+        changefreq: 'daily',
+        priority: '0.7',
+      });
+    }
+  } catch {}
+
+  try {
+    const forumTopics = listForumTopics().slice(0, 200);
+    for (const topic of forumTopics) {
+      urls.push({
+        loc: `${baseUrl}/comunitate/forum/${topic.id}`,
+        lastmod: topic.lastActivityAt || topic.createdAt,
+        changefreq: 'daily',
+        priority: '0.65',
+      });
+    }
+  } catch {}
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

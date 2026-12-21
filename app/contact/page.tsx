@@ -9,9 +9,12 @@ import { ContactForm } from '@/components/ContactForm';
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'Contact | Enache Silviu - Dolj24.com',
+  title: { absolute: 'Contact | Enache Silviu — Dolj24' },
   description:
     'Contactează redacția Dolj24.com și pe Enache Silviu prin formularul online, Facebook sau WhatsApp.',
+  alternates: {
+    canonical: '/contact',
+  },
 };
 
 export default function ContactPage() {

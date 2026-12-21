@@ -17,7 +17,10 @@ export async function generateMetadata({
   const { id } = await params;
   const detail = getListingDetail(id);
   if (!detail) {
-    return { title: 'Anunț inexistent' };
+    return {
+      title: 'Anunț inexistent',
+      robots: { index: false, follow: false },
+    };
   }
   const { listing } = detail;
   return {

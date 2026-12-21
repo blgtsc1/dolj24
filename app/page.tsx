@@ -7,7 +7,7 @@ import { HomeNewsFeed } from '@/components/HomeNewsFeed';
 import { CraiovaMatchCenter } from '@/components/CraiovaMatchCenter';
 import { HomeUtilitiesBar, SidebarWidgets } from '@/components/SidebarWidgets';
 import { MorningBriefingCard } from '@/components/MorningBriefingCard';
-import { getCraiovaFuelPrices, getMorningBriefing } from '@/src/lib/doljUtilities';
+import { getMorningBriefing } from '@/src/lib/doljUtilities';
 import {
   getCategories,
   getFierbinteArticles,
@@ -50,12 +50,23 @@ function shortRoDate(iso: string): string {
 }
 
 export default async function HomePage() {
-  const [articles, categories, settings, initialFuel] = await Promise.all([
+  const [articles, categories, settings] = await Promise.all([
     getPublishedArticles(),
     getCategories(),
     getSiteSettings(),
-    getCraiovaFuelPrices().catch(() => null),
   ]);
+
+  const homeFeedArticles = articles.map((a) => ({
+    slug: a.slug,
+    title: a.title,
+    excerpt: a.excerpt,
+    category: a.category,
+    categorySlug: a.categorySlug,
+    coverImageUrl: a.coverImageUrl,
+    coverImageAlt: a.coverImageAlt,
+    authorName: a.authorName,
+    publishedAt: a.publishedAt,
+  }));
 
   const morningBriefing = getMorningBriefing(articles);
   const mostRead = getMostReadArticles(articles);
@@ -521,7 +532,7 @@ export default async function HomePage() {
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             <div className="lg:col-span-8">
-              <HomeNewsFeed articles={articles} categories={categories} />
+              <HomeNewsFeed articles={homeFeedArticles} categories={categories} />
             </div>
             <div className="lg:col-span-4 lg:border-l lg:border-[var(--border-hairline)] lg:pl-7">
               <SidebarWidgets mostRead={mostRead} compactHome />
@@ -538,7 +549,7 @@ export default async function HomePage() {
               Utile zilnic în Dolj
             </h2>
           </div>
-          <HomeUtilitiesBar initialFuel={initialFuel} />
+          <HomeUtilitiesBar initialFuel={null} />
         </section>
       </div>
     </SiteShell>

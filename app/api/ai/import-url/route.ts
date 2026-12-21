@@ -349,7 +349,22 @@ export async function POST(req: NextRequest) {
       }
 
       const { html, finalUrl } = fetched;
-      sourceHost = new URL(finalUrl).hostname.replace(/^www\./, '');
+      let parsedFinalUrl: URL;
+      try {
+        parsedFinalUrl = new URL(finalUrl);
+      } catch {
+        return NextResponse.json(
+          { error: 'URL final invalid după redirecționare.' },
+          { status: 400, headers: NOINDEX_HEADERS }
+        );
+      }
+      if (!['http:', 'https:'].includes(parsedFinalUrl.protocol) || isPrivateHost(parsedFinalUrl.hostname)) {
+        return NextResponse.json(
+          { error: 'Redirecționare către o adresă nepermisă.' },
+          { status: 400, headers: NOINDEX_HEADERS }
+        );
+      }
+      sourceHost = parsedFinalUrl.hostname.replace(/^www\./, '');
 
       const jsonLd = extractJsonLd(html);
       const titleTag = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1] || '';

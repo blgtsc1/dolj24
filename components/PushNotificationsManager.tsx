@@ -5,6 +5,7 @@ import { Bell, BellRing } from 'lucide-react';
 
 interface OneSignalSubscriptionChangeEvent {
   current?: {
+    id?: string | null;
     optedIn?: boolean;
     token?: string | null;
   };
@@ -14,12 +15,22 @@ interface OneSignalSdk {
   Notifications?: {
     permission?: boolean;
     requestPermission?: () => Promise<void>;
+    addEventListener?: (
+      event: 'permissionChange',
+      listener: (granted: boolean) => void
+    ) => void;
+    removeEventListener?: (
+      event: 'permissionChange',
+      listener: (granted: boolean) => void
+    ) => void;
   };
   Slidedown?: {
     promptPush?: (options?: { force?: boolean }) => Promise<void>;
   };
   User?: {
     PushSubscription?: {
+      id?: string | null;
+      token?: string | null;
       optedIn?: boolean;
       optIn?: () => Promise<void>;
       optOut?: () => Promise<void>;
@@ -33,6 +44,21 @@ interface OneSignalSdk {
       ) => void;
     };
   };
+}
+
+function isActivelySubscribed(
+  OneSignal: OneSignalSdk,
+  snapshot?: OneSignalSubscriptionChangeEvent['current']
+): boolean {
+  const sub = OneSignal?.User?.PushSubscription;
+  if (!sub) return false;
+  const hasPermission =
+    typeof Notification !== 'undefined'
+      ? Notification.permission === 'granted'
+      : Boolean(OneSignal?.Notifications?.permission);
+  const optedIn = snapshot?.optedIn ?? sub.optedIn;
+  const hasTokenOrId = Boolean(snapshot?.token ?? sub.token ?? snapshot?.id ?? sub.id);
+  return Boolean(hasPermission && optedIn && hasTokenOrId);
 }
 
 declare global {
@@ -55,31 +81,57 @@ export function PushSubscribeButton({ pushEnabled }: { pushEnabled: boolean }) {
 
   useEffect(() => {
     if (!pushEnabled) return;
+    if (
+      typeof window === 'undefined' ||
+      !window.isSecureContext ||
+      !('serviceWorker' in navigator) ||
+      !('Notification' in window)
+    ) {
+      return;
+    }
 
     let cleanupListener: (() => void) | undefined;
     let mounted = true;
 
     runWithOneSignal((OneSignal) => {
-      if (!mounted) return;
-      const sub = OneSignal?.User?.PushSubscription;
-      if (!sub) return;
-
-      setOptedIn(Boolean(sub.optedIn));
-
-      const onChange = (event: OneSignalSubscriptionChangeEvent) => {
+      try {
         if (!mounted) return;
-        setOptedIn(Boolean(event?.current?.optedIn ?? sub.optedIn));
-      };
+        const sub = OneSignal?.User?.PushSubscription;
+        if (!sub) return;
 
-      sub.addEventListener?.('change', onChange);
-      cleanupListener = () => {
-        sub.removeEventListener?.('change', onChange);
-      };
+        setOptedIn(isActivelySubscribed(OneSignal));
+
+        const onChange = (event: OneSignalSubscriptionChangeEvent) => {
+          try {
+            if (!mounted) return;
+            setOptedIn(isActivelySubscribed(OneSignal, event?.current));
+          } catch {}
+        };
+        const onPermChange = () => {
+          try {
+            if (!mounted) return;
+            setOptedIn(isActivelySubscribed(OneSignal));
+          } catch {}
+        };
+
+        sub.addEventListener?.('change', onChange);
+        OneSignal?.Notifications?.addEventListener?.('permissionChange', onPermChange);
+        cleanupListener = () => {
+          try {
+            sub.removeEventListener?.('change', onChange);
+            OneSignal?.Notifications?.removeEventListener?.('permissionChange', onPermChange);
+          } catch {}
+        };
+      } catch {
+        // Ignore OneSignal DOMException in restricted/private browser contexts
+      }
     });
 
     return () => {
       mounted = false;
-      cleanupListener?.();
+      try {
+        cleanupListener?.();
+      } catch {}
     };
   }, [pushEnabled]);
 
@@ -114,7 +166,7 @@ export function PushSubscribeButton({ pushEnabled }: { pushEnabled: boolean }) {
 
         if (alreadyGranted && sub?.optIn) {
           await sub.optIn();
-          setOptedIn(Boolean(sub.optedIn ?? true));
+          setOptedIn(isActivelySubscribed(OneSignal));
           return;
         }
 
@@ -123,7 +175,7 @@ export function PushSubscribeButton({ pushEnabled }: { pushEnabled: boolean }) {
         } else if (OneSignal?.Notifications?.requestPermission) {
           await OneSignal.Notifications.requestPermission();
         }
-        setOptedIn(Boolean(sub?.optedIn));
+        setOptedIn(isActivelySubscribed(OneSignal));
       } catch {
         setStatusHint('Abonarea push este disponibilă pe domeniul live https://dolj24.com.');
       } finally {
